@@ -2,6 +2,19 @@
 from app.integrations.http import IntegrationError, JsonClient
 
 
+def error_rate_query(window: str, version_selector: str = "") -> str:
+    """5xx per second. A pod that never returned a 5xx has no error series, so fall back to 0 x traffic:
+    zero when requests are being served, still "no data" when they are not."""
+    req = f'demo_http_requests_total{{path=~"/api/.*"{version_selector}}}'
+    err = f'demo_http_requests_total{{status=~"5..",path=~"/api/.*"{version_selector}}}'
+    return f"(sum(rate({err}[{window}])) or sum(rate({req}[{window}])) * 0)"
+
+
+def error_ratio_query(window: str, version_selector: str = "") -> str:
+    req = f'demo_http_requests_total{{path=~"/api/.*"{version_selector}}}'
+    return f"{error_rate_query(window, version_selector)} / sum(rate({req}[{window}]))"
+
+
 class PrometheusClient(JsonClient):
     source = "prometheus"
 
@@ -26,12 +39,11 @@ class PrometheusClient(JsonClient):
     def service_metrics(self, window: str = "1m", version: str | None = None) -> dict:
         vsel = f',version="{version}"' if version else ""
         req = f'demo_http_requests_total{{path=~"/api/.*"{vsel}}}'
-        err = f'demo_http_requests_total{{status=~"5..",path=~"/api/.*"{vsel}}}'
         p95_sel = f'demo_http_request_duration_seconds_bucket{{path=~"/api/.*"}}'
         queries = {
             "request_rate_per_s": f"sum(rate({req}[{window}]))",
-            "error_rate_per_s": f"sum(rate({err}[{window}]))",
-            "error_ratio": f"sum(rate({err}[{window}])) / sum(rate({req}[{window}]))",
+            "error_rate_per_s": error_rate_query(window, vsel),
+            "error_ratio": error_ratio_query(window, vsel),
             "p95_latency_seconds": f"histogram_quantile(0.95, sum(rate({p95_sel}[{window}])) by (le))",
             "active_requests": "sum(demo_http_active_requests)",
             "healthy_instances": "sum(demo_service_healthy)",

@@ -152,7 +152,7 @@ def classify(q: str) -> str:
         return "p95_latency_seconds"
     if " / sum(rate(" in q:
         return "error_ratio"
-    if q.startswith("sum(rate(demo_http_requests_total{status"):
+    if q.startswith("(sum(rate(demo_http_requests_total{status"):
         return "error_rate_per_s"
     if q.startswith("sum(rate(demo_http_requests_total"):
         return "request_rate_per_s"

@@ -163,7 +163,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) / sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
+          "expr": "(sum(rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) or sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m])) * 0) / sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
           "legendFormat": "",
           "datasource": {
             "type": "prometheus",
@@ -259,7 +259,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) / sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
+          "expr": "(sum(rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) or sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m])) * 0) / sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
           "legendFormat": "error ratio",
           "datasource": {
             "type": "prometheus",

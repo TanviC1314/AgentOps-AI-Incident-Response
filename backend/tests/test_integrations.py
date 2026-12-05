@@ -2,8 +2,9 @@ import pytest
 
 from app.integrations.http import IntegrationError
 from app.integrations.kubernetes import UnavailableCluster, version_from_image
+from app.integrations.prometheus import error_ratio_query
 from app.integrations.registry import set_clients
-from tests.fakes import ERROR_LOGS, FakeCluster, FakeDemo, loki_transport, make_clients, prom_transport
+from tests.fakes import ERROR_LOGS, FakeCluster, FakeDemo, classify, loki_transport, make_clients, prom_transport
 
 
 @pytest.fixture(autouse=True)
@@ -22,6 +23,13 @@ def test_prometheus_unavailable_raises_structured_error():
     with pytest.raises(IntegrationError) as exc:
         c.service_metrics()
     assert exc.value.source == "prometheus" and exc.value.code == "unavailable"
+
+
+def test_error_ratio_reads_zero_not_missing_when_no_5xx_series_exists():
+    """Found on the real stack: a healthy new pod has no 5xx series, which failed every rollback verification."""
+    q = error_ratio_query("30s", ',version="1.0.0"')
+    assert 'or sum(rate(demo_http_requests_total{path=~"/api/.*",version="1.0.0"}[30s])) * 0)' in q
+    assert classify(q) == "error_ratio"
 
 
 def test_loki_parses_json_logs_and_summarises_errors():
