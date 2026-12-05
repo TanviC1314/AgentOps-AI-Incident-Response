@@ -1,9 +1,14 @@
 import axios from "axios";
+import { demoAdapter, type Recording } from "./demo";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1",
   timeout: 15000,
 });
+
+// Public demo build: replay a recording of a real run instead of calling a backend.
+export const IS_DEMO = import.meta.env.VITE_DEMO === "true";
+if (IS_DEMO) api.defaults.adapter = demoAdapter(async () => (await import("../demo/data.json")).default as Recording);
 
 /** Extracts the backend's consistent error body ({error: {code, message}}) into a readable string. */
 export function errorMessage(err: unknown): string {

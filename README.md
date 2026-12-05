@@ -7,10 +7,15 @@ validated actions, **verifies** the result against explicit criteria, and record
 
 It is not a chatbot. The LLM never supplies operational facts and never changes workflow state.
 
-> **Status: Phase 1 complete in code; full-stack validation is partial.** Backend (70 tests), demo service (7)
-> and frontend (13) tests pass. The Docker Compose + kind end-to-end run has **not** been executed by the author
-> yet (no Docker daemon / kind on the development machine). See [Known limitations](#known-limitations) and
-> [What has and has not been verified](#what-has-and-has-not-been-verified).
+**[Open the live demo](https://tanvic1314.github.io/AgentOps-AI-Incident-Response/)** (read-only: the real dashboard replaying data
+recorded from a real run; nothing to install).
+
+![Incident detail: a faulty release detected, investigated, approved, rolled back and verified](docs/screenshots/incident.png)
+
+> **Status: Phase 1 works end to end.** On 2026-12-05 the full Docker Compose + kind stack ran the whole workflow: faulty
+> release, Prometheus alert, Alertmanager webhook, investigation, human approval, Kubernetes rollback, verification.
+> Backend (71), demo service (7), frontend (16) and the real-stack end-to-end test pass. See
+> [what has and has not been verified](#what-has-and-has-not-been-verified) and [known limitations](#known-limitations).
 
 ## Problem statement
 
@@ -178,6 +183,8 @@ docker compose -f docker-compose.yml -f docker-compose.k8s.yml up -d --build
 | --- | --- |
 | backend, frontend, PostgreSQL, Redis, Prometheus, Alertmanager, Loki, Promtail, Grafana | demo-service (Deployment/Service/ConfigMap), Promtail DaemonSet, restricted RBAC |
 
+If a host port is already taken, set `FRONTEND_PORT`, `POSTGRES_PORT`, `BACKEND_PORT` etc. in `.env`. Ports bind to localhost only.
+
 The kind cluster publishes the demo service on host port 8001 (Prometheus scrapes `host.docker.internal:8001`).
 Docker Desktop is assumed for `host.docker.internal`.
 
@@ -236,12 +243,12 @@ OpenTelemetry spans around investigations, tools and recoveries, and the Grafana
 ## Testing
 
 ```powershell
-cd backend;      .\.venv\Scripts\python -m pytest            # 70 tests
+cd backend;      .\.venv\Scripts\python -m pytest            # 71 tests
 cd demo-service; ..\backend\.venv\Scripts\python -m pytest tests   # 7 tests
-cd frontend;     npm test                                    # 13 tests
+cd frontend;     npm test                                    # 16 tests
 ```
 
-Backend tests (70) cover the full webhook → DB → state machine → LangGraph agent → validation → recovery → verification
+Backend tests (71) cover the full webhook → DB → state machine → LangGraph agent → validation → recovery → verification
 path with **test doubles for Prometheus/Loki/Kubernetes** (`backend/tests/fakes.py`), plus:
 - Startup reconciliation: interrupted investigations are re-queued; interrupted recoveries fail safely (never re-executed).
 - `/metrics` endpoint: service error rate gauge is set from Prometheus; survives Prometheus being unavailable.
@@ -261,18 +268,22 @@ $env:AGENTOPS_E2E = "1"; backend\.venv\Scripts\python -m pytest tests/e2e -v -s
 
 | Verified | Not yet verified |
 | --- | --- |
-| All unit/integration tests above pass | `docker compose up` (Docker daemon unavailable on the dev machine) |
-| Real demo-service + real backend processes: simulator injects a real fault (`/ready` → 503), webhook creates an incident, worker runs the LangGraph agent, tool failures become data gaps, proposal is blocked without Kubernetes, incident handed to a human | Prometheus rules firing, Alertmanager delivery, Loki ingestion, Grafana dashboard rendering |
-| Alembic migration up/down on SQLite; compose/YAML/manifest syntax; frontend production build | `kind` cluster, RBAC enforcement, the real rollback + verification, and the e2e test |
+| Real stack (Docker Desktop, Windows): Prometheus rules fire, Alertmanager delivers, Loki ingests, agent investigates | Linux/macOS hosts |
+| kind cluster: RBAC restrictions, real rollback, verification, end-to-end test | PostgreSQL migration downgrade |
+| Fail-closed behaviour without Kubernetes; all unit/integration tests | The LLM path against a live provider |
 
 ## Screenshots
 
-Not included yet: they must come from a real full-stack run and none has happened. After running Mode B, capture the
-Overview, Incident detail (timeline + verification), Approvals and Grafana pages into `docs/screenshots/`.
+| Overview | Recovery approval | Service health |
+| --- | --- | --- |
+| ![Overview](docs/screenshots/overview.png) | ![Approvals](docs/screenshots/approvals.png) | ![Service health](docs/screenshots/health.png) |
+
+All screenshots and the live demo come from a real run. To refresh them: run Mode B, then `node scripts/record-demo.mjs`
+and `./scripts/publish-demo.sh`.
 
 ## Known limitations
 
-* Full-stack (Compose + kind) validation pending, see above. Exact queries/rule thresholds may need tuning.
+* Verified on one machine (Windows + Docker Desktop) only.
 * kind cluster config lives in `kind/kind-config.yaml` (moved out of `k8s/` so `kubectl apply -f k8s/` does not try to apply it as a Kubernetes manifest).
 * No authentication/RBAC in the API or UI (Phase 2); approvers self-identify by name. Run on localhost only.
 * One monitored service/deployment, single replica by default (fault state is per pod).
@@ -280,7 +291,7 @@ Overview, Incident detail (timeline + verification), Approvals and Grafana pages
 * Verification uses 30s Prometheus rate windows and a settle delay, so recovery takes ~1–2 minutes by design.
 * `failed_deployment` and every recovery action need Kubernetes; Compose-only mode is investigate-and-escalate.
 * The LLM path is exercised only against mocked HTTP responses, not a live provider.
-* Alembic migration was generated/verified on SQLite; PostgreSQL is not yet exercised by tests.
+* Backend tests use SQLite; PostgreSQL is exercised only by the real-stack run.
 * Alertmanager alert `groupKey`/`send_resolved` handling is covered by payload tests only.
 * On Windows/SQLite a ~5s delay between enqueue and worker start was observed (SQLite busy timeout); not seen as a design issue on PostgreSQL but not measured.
 

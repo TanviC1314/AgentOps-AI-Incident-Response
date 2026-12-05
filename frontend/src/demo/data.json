@@ -1,0 +1,4650 @@
+{
+ "recorded_at": "2026-12-05T10:06:49.322Z",
+ "responses": {
+  "/stats/overview": {
+   "total_incidents": 2,
+   "active_incidents": 1,
+   "resolved_incidents": 1,
+   "failed_incidents": 0,
+   "by_status": {
+    "awaiting_approval": 1,
+    "resolved": 1
+   },
+   "by_severity": {
+    "medium": 1,
+    "high": 1
+   },
+   "recovery_success_rate": 1,
+   "avg_investigation_seconds": 0.55,
+   "avg_recovery_seconds": 41.65,
+   "avg_time_to_resolve_seconds": 45.23,
+   "tool_calls_total": 16,
+   "tool_failure_rate": 0,
+   "agent_runs_total": 2,
+   "recent_executions": [
+    {
+     "id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "mode": "deterministic",
+     "status": "completed",
+     "started_at": "2026-12-05T10:06:12.628618+00:00"
+    },
+    {
+     "id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "mode": "deterministic",
+     "status": "completed",
+     "started_at": "2026-12-05T10:03:18.900891+00:00"
+    }
+   ]
+  },
+  "/incidents": {
+   "items": [
+    {
+     "id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "title": "HighLatency: p95 latency above 1s",
+     "service": "demo-service",
+     "severity": "medium",
+     "status": "awaiting_approval",
+     "summary": "demo-service: HighLatency - 5xx error ratio 0.0%; p95 latency 2.42s",
+     "resolution": null,
+     "created_at": "2026-12-05T10:06:12.609211Z",
+     "updated_at": "2026-12-05T10:06:13.164778Z",
+     "investigation_started_at": "2026-12-05T10:06:12.622133Z",
+     "investigation_finished_at": "2026-12-05T10:06:13.162570Z",
+     "recovery_started_at": null,
+     "resolved_at": null
+    },
+    {
+     "id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "title": "HighErrorRate: HTTP 5xx error rate above 20%",
+     "service": "demo-service",
+     "severity": "high",
+     "status": "resolved",
+     "summary": "demo-service: HighErrorRate - 5xx error ratio 64.3%; p95 latency 0.01s; 85 ERROR log lines",
+     "resolution": {
+      "outcome": "resolved",
+      "action": "rollback_deployment",
+      "parameters": {
+       "target_revision": 5,
+       "_current": {
+        "revision": 6,
+        "version": "2.0.0",
+        "replicas": 1
+       },
+       "target_version": "1.0.0",
+       "target_image": "agentops/demo-service:1.0.0"
+      },
+      "verification": "all recovery criteria satisfied",
+      "pre_state": {
+       "version": "2.0.0",
+       "revision": 6,
+       "image": "agentops/demo-service:2.0.0",
+       "desired_replicas": 1,
+       "ready_replicas": 1,
+       "pods": [
+        {
+         "name": "demo-service-84755c74d6-lktwf",
+         "ready": true,
+         "restarts": 0
+        }
+       ]
+      },
+      "post_state": {
+       "version": "1.0.0",
+       "revision": 7,
+       "image": "agentops/demo-service:1.0.0",
+       "desired_replicas": 1,
+       "ready_replicas": 1,
+       "pods": [
+        {
+         "name": "demo-service-74d4c89669-hnmmc",
+         "ready": true,
+         "restarts": 0
+        }
+       ]
+      },
+      "recovery_duration_seconds": 41.7
+     },
+     "created_at": "2026-12-05T10:03:17.664274Z",
+     "updated_at": "2026-12-05T10:04:02.894184Z",
+     "investigation_started_at": "2026-12-05T10:03:18.893799Z",
+     "investigation_finished_at": "2026-12-05T10:03:19.468596Z",
+     "recovery_started_at": "2026-12-05T10:03:21.208970Z",
+     "resolved_at": "2026-12-05T10:04:02.894184Z"
+    }
+   ],
+   "total": 2,
+   "page": 1,
+   "page_size": 100
+  },
+  "/agent/executions": {
+   "items": [
+    {
+     "id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "mode": "deterministic",
+     "status": "completed",
+     "current_node": "propose",
+     "diagnosis": {
+      "incident_summary": "demo-service: HighLatency - 5xx error ratio 0.0%; p95 latency 2.42s",
+      "observed_symptoms": [
+       "5xx error ratio 0.0%",
+       "p95 latency 2.42s"
+      ],
+      "evidence": [
+       {
+        "id": "E1",
+        "source": "alert",
+        "tool": "alertmanager_webhook",
+        "summary": "Alert HighLatency (medium) fired at 2026-12-05T10:06:07.592000+00:00: p95 request latency of demo-service is 2.397s (threshold 1s).",
+        "data": {
+         "labels": {
+          "alertname": "HighLatency",
+          "service": "demo-service",
+          "severity": "medium"
+         },
+         "annotations": {
+          "description": "p95 request latency of demo-service is 2.397s (threshold 1s).",
+          "summary": "p95 latency above 1s"
+         },
+         "starts_at": "2026-12-05T10:06:07.592000+00:00"
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E2",
+        "source": "prometheus",
+        "tool": "get_service_metrics",
+        "summary": "Prometheus (1m window): 5xx ratio 0.0%, p95 latency 2.42s, 0.5 req/s, unhealthy instances 0, up=1, versions ['1.0.0']",
+        "data": {
+         "window": "1m",
+         "source": "prometheus",
+         "request_rate_per_s": 0.45454545454545453,
+         "error_rate_per_s": 0,
+         "error_ratio": 0,
+         "p95_latency_seconds": 2.425,
+         "active_requests": 1,
+         "healthy_instances": 1,
+         "unhealthy_instances": 0,
+         "up": 1,
+         "memory_bytes": 57110528,
+         "cpu_cores": 0.0052727272727272735,
+         "versions": [
+          "1.0.0"
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E3",
+        "source": "service_probe",
+        "tool": "get_service_health",
+        "summary": "Direct probe: /health=200, /ready=200",
+        "data": {
+         "service": "demo-service",
+         "probe": {
+          "health": {
+           "status_code": 200,
+           "status": "ok",
+           "version": "1.0.0"
+          },
+          "ready": {
+           "status_code": 200,
+           "status": "ready",
+           "version": "1.0.0"
+          }
+         },
+         "prometheus": {
+          "up": 1,
+          "healthy_instances": 1,
+          "unhealthy_instances": 0,
+          "versions": [
+           "1.0.0"
+          ]
+         },
+         "kubernetes": {
+          "pods_total": 1,
+          "pods_ready": 1
+         },
+         "healthy": true
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E4",
+        "source": "loki",
+        "tool": "get_recent_logs",
+        "summary": "Loki: 100 log lines in last 10m, levels {'WARNING': 28, 'INFO': 72}, 0 ERROR; top messages: 'GET /api/orders/N -> N' x24; 'GET /api/orders -> N' x3; 'fault injected' x1; error log versions: n/a",
+        "data": {
+         "level_counts": {
+          "WARNING": 28,
+          "INFO": 72
+         },
+         "top_error_messages": [
+          {
+           "message": "GET /api/orders/N -> N",
+           "count": 24
+          },
+          {
+           "message": "GET /api/orders -> N",
+           "count": 3
+          },
+          {
+           "message": "fault injected",
+           "count": 1
+          }
+         ],
+         "sample": []
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E5",
+        "source": "kubernetes",
+        "tool": "get_kubernetes_pods",
+        "summary": "Kubernetes: 1/1 pods ready; restarts [0]; images ['docker.io/agentops/demo-service:1.0.0']",
+        "data": {
+         "pods": [
+          {
+           "name": "demo-service-74d4c89669-hnmmc",
+           "phase": "Running",
+           "ready": true,
+           "restarts": 0,
+           "image": "docker.io/agentops/demo-service:1.0.0",
+           "version": "1.0.0",
+           "waiting_reason": null,
+           "node": "agentops-control-plane",
+           "started_at": "2026-12-05T10:03:21+00:00",
+           "deleting": false
+          }
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E6",
+        "source": "kubernetes",
+        "tool": "get_deployment_status",
+        "summary": "Deployment demo-service: revision 7 running 1.0.0 (1/1 ready)",
+        "data": {
+         "name": "demo-service",
+         "namespace": "agentops-demo",
+         "desired_replicas": 1,
+         "ready_replicas": 1,
+         "updated_replicas": 1,
+         "available_replicas": 1,
+         "image": "agentops/demo-service:1.0.0",
+         "version": "1.0.0",
+         "revision": 7,
+         "generation": 7,
+         "observed_generation": 7,
+         "strategy": "RollingUpdate",
+         "conditions": [
+          {
+           "type": "Available",
+           "status": "True",
+           "reason": "MinimumReplicasAvailable"
+          },
+          {
+           "type": "Progressing",
+           "status": "True",
+           "reason": "NewReplicaSetAvailable"
+          }
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E7",
+        "source": "kubernetes",
+        "tool": "get_deployment_history",
+        "summary": "Rollout history (newest first, * current): rev 7=1.0.0@2026-12-05T09:39:11*, rev 6=2.0.0@2026-12-05T09:42:02",
+        "data": {
+         "revisions": [
+          {
+           "revision": 7,
+           "image": "agentops/demo-service:1.0.0",
+           "version": "1.0.0",
+           "created_at": "2026-12-05T09:39:11+00:00",
+           "replicas": 1,
+           "ready_replicas": 1,
+           "change_cause": "agentops rollback to revision 5",
+           "is_current": true
+          },
+          {
+           "revision": 6,
+           "image": "agentops/demo-service:2.0.0",
+           "version": "2.0.0",
+           "created_at": "2026-12-05T09:42:02+00:00",
+           "replicas": 0,
+           "ready_replicas": 0,
+           "change_cause": "simulated faulty release 2.0.0",
+           "is_current": false
+          }
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E8",
+        "source": "kubernetes",
+        "tool": "get_deployment_history",
+        "summary": "Revision 7 (1.0.0) was created 2026-12-05T09:39:11, before the first alert at 2026-12-05T10:06:07; previous revision 6 ran 2.0.0",
+        "data": {
+         "current": {
+          "revision": 7,
+          "image": "agentops/demo-service:1.0.0",
+          "version": "1.0.0",
+          "created_at": "2026-12-05T09:39:11+00:00",
+          "replicas": 1,
+          "ready_replicas": 1,
+          "change_cause": "agentops rollback to revision 5",
+          "is_current": true
+         },
+         "previous": {
+          "revision": 6,
+          "image": "agentops/demo-service:2.0.0",
+          "version": "2.0.0",
+          "created_at": "2026-12-05T09:42:02+00:00",
+          "replicas": 0,
+          "ready_replicas": 0,
+          "change_cause": "simulated faulty release 2.0.0",
+          "is_current": false
+         }
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E9",
+        "source": "postgres",
+        "tool": "get_previous_incidents",
+        "summary": "1 earlier incident(s) for this service; resolved by: ['rollback_deployment']",
+        "data": {
+         "incidents": [
+          {
+           "id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+           "title": "HighErrorRate: HTTP 5xx error rate above 20%",
+           "severity": "high",
+           "status": "resolved",
+           "created_at": "2026-12-05T10:03:17.664274+00:00",
+           "resolution": {
+            "outcome": "resolved",
+            "action": "rollback_deployment",
+            "parameters": {
+             "target_revision": 5,
+             "_current": {
+              "revision": 6,
+              "version": "2.0.0",
+              "replicas": 1
+             },
+             "target_version": "1.0.0",
+             "target_image": "agentops/demo-service:1.0.0"
+            },
+            "verification": "all recovery criteria satisfied",
+            "pre_state": {
+             "version": "2.0.0",
+             "revision": 6,
+             "image": "agentops/demo-service:2.0.0",
+             "desired_replicas": 1,
+             "ready_replicas": 1,
+             "pods": [
+              {
+               "name": "demo-service-84755c74d6-lktwf",
+               "ready": true,
+               "restarts": 0
+              }
+             ]
+            },
+            "post_state": {
+             "version": "1.0.0",
+             "revision": 7,
+             "image": "agentops/demo-service:1.0.0",
+             "desired_replicas": 1,
+             "ready_replicas": 1,
+             "pods": [
+              {
+               "name": "demo-service-74d4c89669-hnmmc",
+               "ready": true,
+               "restarts": 0
+              }
+             ]
+            },
+            "recovery_duration_seconds": 41.7
+           }
+          }
+         ]
+        },
+        "confirmed": true
+       }
+      ],
+      "root_cause": {
+       "description": "High latency on the running instance(s); cause not determined (no safe rollback target was identified)",
+       "confirmed": false,
+       "evidence_refs": [
+        "E2",
+        "E4",
+        "E6",
+        "E1"
+       ]
+      },
+      "hypotheses": [
+       "Instance-level degradation (resource contention or a stuck dependency)",
+       "Capacity shortfall under load (would call for scale-out)"
+      ],
+      "confidence": "medium",
+      "recommended_action": {
+       "action_type": "restart_pods",
+       "parameters": {
+        "scope": "all"
+       },
+       "rationale": "Restarting pods clears instance-level state and is the least invasive action available; no safe rollback target was identified."
+      },
+      "risk_assessment": {
+       "level": "medium",
+       "factors": [
+        "root cause unconfirmed: restart may not fix the issue",
+        "restart briefly interrupts the pod(s)"
+       ]
+      },
+      "verification_criteria": {
+       "max_error_ratio": 0.05,
+       "max_p95_latency_seconds": 0.5,
+       "require_all_pods_ready": true,
+       "expected_version": null
+      },
+      "data_gaps": [],
+      "analysis_mode": "deterministic",
+      "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis"
+     },
+     "error": null,
+     "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis",
+     "started_at": "2026-12-05T10:06:12.628618Z",
+     "finished_at": "2026-12-05T10:06:13.162570Z"
+    },
+    {
+     "id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "mode": "deterministic",
+     "status": "completed",
+     "current_node": "propose",
+     "diagnosis": {
+      "incident_summary": "demo-service: HighErrorRate - 5xx error ratio 64.3%; p95 latency 0.01s; 85 ERROR log lines",
+      "observed_symptoms": [
+       "5xx error ratio 64.3%",
+       "p95 latency 0.01s",
+       "85 ERROR log lines"
+      ],
+      "evidence": [
+       {
+        "id": "E1",
+        "source": "alert",
+        "tool": "alertmanager_webhook",
+        "summary": "Alert HighErrorRate (high) fired at 2026-12-05T10:03:12.592000+00:00: More than 20% of demo-service API requests returned 5xx over the last minute (value 52.47%).",
+        "data": {
+         "labels": {
+          "alertname": "HighErrorRate",
+          "service": "demo-service",
+          "severity": "high"
+         },
+         "annotations": {
+          "description": "More than 20% of demo-service API requests returned 5xx over the last minute (value 52.47%).",
+          "summary": "HTTP 5xx error rate above 20%"
+         },
+         "starts_at": "2026-12-05T10:03:12.592000+00:00"
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E2",
+        "source": "prometheus",
+        "tool": "get_service_metrics",
+        "summary": "Prometheus (1m window): 5xx ratio 64.3%, p95 latency 0.01s, 4.5 req/s, unhealthy instances 0, up=1, versions ['2.0.0']",
+        "data": {
+         "window": "1m",
+         "source": "prometheus",
+         "request_rate_per_s": 4.522484074074074,
+         "error_rate_per_s": 2.9064,
+         "error_ratio": 0.6425530731268585,
+         "p95_latency_seconds": 0.009499999999999998,
+         "active_requests": 0,
+         "healthy_instances": 1,
+         "unhealthy_instances": 0,
+         "up": 1,
+         "memory_bytes": 57516032,
+         "cpu_cores": 0.03545454545454544,
+         "versions": [
+          "2.0.0"
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E3",
+        "source": "service_probe",
+        "tool": "get_service_health",
+        "summary": "Direct probe: /health=200, /ready=200",
+        "data": {
+         "service": "demo-service",
+         "probe": {
+          "health": {
+           "status_code": 200,
+           "status": "ok",
+           "version": "2.0.0"
+          },
+          "ready": {
+           "status_code": 200,
+           "status": "ready",
+           "version": "2.0.0"
+          }
+         },
+         "prometheus": {
+          "up": 1,
+          "healthy_instances": 1,
+          "unhealthy_instances": 0,
+          "versions": [
+           "2.0.0"
+          ]
+         },
+         "kubernetes": {
+          "pods_total": 1,
+          "pods_ready": 1
+         },
+         "healthy": true
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E4",
+        "source": "loki",
+        "tool": "get_recent_logs",
+        "summary": "Loki: 100 log lines in last 10m, levels {'ERROR': 85, 'INFO': 15}, 85 ERROR; top messages: 'Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)' x42; 'GET /api/orders/N -> N' x29; 'GET /api/orders -> N' x14; error log versions: ['2.0.0']",
+        "data": {
+         "level_counts": {
+          "ERROR": 85,
+          "INFO": 15
+         },
+         "top_error_messages": [
+          {
+           "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)",
+           "count": 42
+          },
+          {
+           "message": "GET /api/orders/N -> N",
+           "count": 29
+          },
+          {
+           "message": "GET /api/orders -> N",
+           "count": 14
+          }
+         ],
+         "sample": [
+          "{\"timestamp\": \"2026-12-05T10:03:18.484854+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bb82a37a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/44 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.1}",
+          "{\"timestamp\": \"2026-12-05T10:03:18.484126+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bb82a37a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\"",
+          "{\"timestamp\": \"2026-12-05T10:03:18.282540+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3b14e1c9\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/59 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.3}"
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E5",
+        "source": "kubernetes",
+        "tool": "get_kubernetes_pods",
+        "summary": "Kubernetes: 1/1 pods ready; restarts [0]; images ['docker.io/agentops/demo-service:1.0.0']",
+        "data": {
+         "pods": [
+          {
+           "name": "demo-service-84755c74d6-lktwf",
+           "phase": "Running",
+           "ready": true,
+           "restarts": 0,
+           "image": "docker.io/agentops/demo-service:1.0.0",
+           "version": "2.0.0",
+           "waiting_reason": null,
+           "node": "agentops-control-plane",
+           "started_at": "2026-12-05T10:02:19+00:00",
+           "deleting": false
+          }
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E6",
+        "source": "kubernetes",
+        "tool": "get_deployment_status",
+        "summary": "Deployment demo-service: revision 6 running 2.0.0 (1/1 ready)",
+        "data": {
+         "name": "demo-service",
+         "namespace": "agentops-demo",
+         "desired_replicas": 1,
+         "ready_replicas": 1,
+         "updated_replicas": 1,
+         "available_replicas": 1,
+         "image": "agentops/demo-service:2.0.0",
+         "version": "2.0.0",
+         "revision": 6,
+         "generation": 6,
+         "observed_generation": 6,
+         "strategy": "RollingUpdate",
+         "conditions": [
+          {
+           "type": "Available",
+           "status": "True",
+           "reason": "MinimumReplicasAvailable"
+          },
+          {
+           "type": "Progressing",
+           "status": "True",
+           "reason": "NewReplicaSetAvailable"
+          }
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E7",
+        "source": "kubernetes",
+        "tool": "get_deployment_history",
+        "summary": "Rollout history (newest first, * current): rev 6=2.0.0@2026-12-05T09:42:02*, rev 5=1.0.0@2026-12-05T09:39:11",
+        "data": {
+         "revisions": [
+          {
+           "revision": 6,
+           "image": "agentops/demo-service:2.0.0",
+           "version": "2.0.0",
+           "created_at": "2026-12-05T09:42:02+00:00",
+           "replicas": 1,
+           "ready_replicas": 1,
+           "change_cause": "simulated faulty release 2.0.0",
+           "is_current": true
+          },
+          {
+           "revision": 5,
+           "image": "agentops/demo-service:1.0.0",
+           "version": "1.0.0",
+           "created_at": "2026-12-05T09:39:11+00:00",
+           "replicas": 0,
+           "ready_replicas": 0,
+           "change_cause": "agentops rollback to revision 3",
+           "is_current": false
+          }
+         ]
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E8",
+        "source": "kubernetes",
+        "tool": "get_deployment_history",
+        "summary": "Revision 6 (2.0.0) was created 2026-12-05T09:42:02, before the first alert at 2026-12-05T10:03:12; previous revision 5 ran 1.0.0",
+        "data": {
+         "current": {
+          "revision": 6,
+          "image": "agentops/demo-service:2.0.0",
+          "version": "2.0.0",
+          "created_at": "2026-12-05T09:42:02+00:00",
+          "replicas": 1,
+          "ready_replicas": 1,
+          "change_cause": "simulated faulty release 2.0.0",
+          "is_current": true
+         },
+         "previous": {
+          "revision": 5,
+          "image": "agentops/demo-service:1.0.0",
+          "version": "1.0.0",
+          "created_at": "2026-12-05T09:39:11+00:00",
+          "replicas": 0,
+          "ready_replicas": 0,
+          "change_cause": "agentops rollback to revision 3",
+          "is_current": false
+         }
+        },
+        "confirmed": true
+       },
+       {
+        "id": "E9",
+        "source": "postgres",
+        "tool": "get_previous_incidents",
+        "summary": "0 earlier incident(s) for this service; resolved by: n/a",
+        "data": {
+         "incidents": []
+        },
+        "confirmed": true
+       }
+      ],
+      "root_cause": {
+       "description": "Regression introduced by release 2.0.0 (revision 6), rolled out shortly before the alert; errors logged: 'Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)'",
+       "confirmed": true,
+       "evidence_refs": [
+        "E2",
+        "E4",
+        "E8",
+        "E6",
+        "E1"
+       ]
+      },
+      "hypotheses": [],
+      "confidence": "high",
+      "recommended_action": {
+       "action_type": "rollback_deployment",
+       "parameters": {
+        "target_revision": 5
+       },
+       "rationale": "Roll back to revision 5 (1.0.0) which ran before the errors began. Evidence: E2, E4, E8."
+      },
+      "risk_assessment": {
+       "level": "high",
+       "factors": [
+        "rollback restarts pods and briefly reduces capacity",
+        "reverts 2.0.0 -> 1.0.0; features in 2.0.0 become unavailable"
+       ]
+      },
+      "verification_criteria": {
+       "max_error_ratio": 0.05,
+       "max_p95_latency_seconds": 0.5,
+       "require_all_pods_ready": true,
+       "expected_version": "1.0.0"
+      },
+      "data_gaps": [],
+      "analysis_mode": "deterministic",
+      "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis"
+     },
+     "error": null,
+     "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis",
+     "started_at": "2026-12-05T10:03:18.900891Z",
+     "finished_at": "2026-12-05T10:03:19.468596Z"
+    }
+   ],
+   "total": 2,
+   "page": 1,
+   "page_size": 100
+  },
+  "/recovery/proposals": {
+   "items": [
+    {
+     "id": "bc56657f-09d4-4de3-877b-46e9c77536f8",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "action_type": "restart_pods",
+     "parameters": {
+      "scope": "all",
+      "_current": {
+       "revision": 7,
+       "version": "1.0.0",
+       "replicas": 1
+      },
+      "_targets": [
+       "demo-service-74d4c89669-hnmmc"
+      ]
+     },
+     "risk": "medium",
+     "rationale": "Restarting pods clears instance-level state and is the least invasive action available; no safe rollback target was identified.",
+     "requires_approval": true,
+     "status": "pending_approval",
+     "validation": {
+      "ok": true,
+      "params": {
+       "scope": "all",
+       "_current": {
+        "revision": 7,
+        "version": "1.0.0",
+        "replicas": 1
+       },
+       "_targets": [
+        "demo-service-74d4c89669-hnmmc"
+       ]
+      },
+      "checks": [
+       {
+        "name": "action_permitted",
+        "ok": true,
+        "detail": "'restart_pods' is in the allow-list"
+       },
+       {
+        "name": "parameters_valid",
+        "ok": true,
+        "detail": "parameters match the action schema"
+       },
+       {
+        "name": "scope_restricted",
+        "ok": true,
+        "detail": "namespace=agentops-demo deployment=demo-service (fixed, not parameterisable)"
+       },
+       {
+        "name": "cluster_reachable",
+        "ok": true,
+        "detail": "deployment state read from Kubernetes"
+       },
+       {
+        "name": "pods_match_scope",
+        "ok": true,
+        "detail": "1 pod(s) match scope 'all'"
+       }
+      ],
+      "risk": "medium"
+     },
+     "verification_criteria": {
+      "max_error_ratio": 0.05,
+      "max_p95_latency_seconds": 0.5,
+      "require_all_pods_ready": true,
+      "expected_version": null
+     },
+     "created_at": "2026-12-05T10:06:13.143227Z",
+     "updated_at": "2026-12-05T10:06:13.143234Z"
+    },
+    {
+     "id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "action_type": "rollback_deployment",
+     "parameters": {
+      "target_revision": 5,
+      "_current": {
+       "revision": 6,
+       "version": "2.0.0",
+       "replicas": 1
+      },
+      "target_version": "1.0.0",
+      "target_image": "agentops/demo-service:1.0.0"
+     },
+     "risk": "high",
+     "rationale": "Roll back to revision 5 (1.0.0) which ran before the errors began. Evidence: E2, E4, E8.",
+     "requires_approval": true,
+     "status": "executed",
+     "validation": {
+      "ok": true,
+      "params": {
+       "target_revision": 5,
+       "_current": {
+        "revision": 6,
+        "version": "2.0.0",
+        "replicas": 1
+       },
+       "target_version": "1.0.0",
+       "target_image": "agentops/demo-service:1.0.0"
+      },
+      "checks": [
+       {
+        "name": "action_permitted",
+        "ok": true,
+        "detail": "'rollback_deployment' is in the allow-list"
+       },
+       {
+        "name": "parameters_valid",
+        "ok": true,
+        "detail": "parameters match the action schema"
+       },
+       {
+        "name": "scope_restricted",
+        "ok": true,
+        "detail": "namespace=agentops-demo deployment=demo-service (fixed, not parameterisable)"
+       },
+       {
+        "name": "cluster_reachable",
+        "ok": true,
+        "detail": "deployment state read from Kubernetes"
+       },
+       {
+        "name": "target_exists",
+        "ok": true,
+        "detail": "target revision/version found in rollout history"
+       },
+       {
+        "name": "target_differs_from_current",
+        "ok": true,
+        "detail": "current revision=6, target=5"
+       },
+       {
+        "name": "target_version_known",
+        "ok": true,
+        "detail": "target image agentops/demo-service:1.0.0"
+       }
+      ],
+      "risk": "high"
+     },
+     "verification_criteria": {
+      "max_error_ratio": 0.05,
+      "max_p95_latency_seconds": 0.5,
+      "require_all_pods_ready": true,
+      "expected_version": "1.0.0"
+     },
+     "created_at": "2026-12-05T10:03:19.454755Z",
+     "updated_at": "2026-12-05T10:04:02.893221Z"
+    }
+   ],
+   "total": 2,
+   "page": 1,
+   "page_size": 100
+  },
+  "/recovery/actions": {
+   "items": [
+    {
+     "id": "9ea1a3e9-9356-4338-8d06-d64377004eba",
+     "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "action_type": "rollback_deployment",
+     "parameters": {
+      "target_revision": 5,
+      "_current": {
+       "revision": 6,
+       "version": "2.0.0",
+       "replicas": 1
+      },
+      "target_version": "1.0.0",
+      "target_image": "agentops/demo-service:1.0.0"
+     },
+     "status": "succeeded",
+     "pre_state": {
+      "version": "2.0.0",
+      "revision": 6,
+      "image": "agentops/demo-service:2.0.0",
+      "desired_replicas": 1,
+      "ready_replicas": 1,
+      "pods": [
+       {
+        "name": "demo-service-84755c74d6-lktwf",
+        "ready": true,
+        "restarts": 0
+       }
+      ]
+     },
+     "post_state": {
+      "version": "1.0.0",
+      "revision": 7,
+      "image": "agentops/demo-service:1.0.0",
+      "desired_replicas": 1,
+      "ready_replicas": 1,
+      "pods": [
+       {
+        "name": "demo-service-74d4c89669-hnmmc",
+        "ready": true,
+        "restarts": 0
+       }
+      ]
+     },
+     "verification": {
+      "passed": true,
+      "attempts": 2,
+      "duration_seconds": 35.3,
+      "criteria": {
+       "max_error_ratio": 0.05,
+       "max_p95_latency_seconds": 0.5,
+       "require_all_pods_ready": true,
+       "expected_version": "1.0.0"
+      },
+      "checks": [
+       {
+        "name": "deployment_rollout_complete",
+        "passed": true,
+        "observed": {
+         "desired": 1,
+         "ready": 1,
+         "updated": 1
+        },
+        "threshold": "updated=ready=available=desired",
+        "detail": "Kubernetes deployment status"
+       },
+       {
+        "name": "deployment_version",
+        "passed": true,
+        "observed": "1.0.0",
+        "threshold": "1.0.0",
+        "detail": "deployed image version"
+       },
+       {
+        "name": "pods_healthy",
+        "passed": true,
+        "observed": {
+         "pods": 1,
+         "not_ready": []
+        },
+        "threshold": "all pods ready",
+        "detail": "Kubernetes pod status"
+       },
+       {
+        "name": "service_ready_probe",
+        "passed": true,
+        "observed": 200,
+        "threshold": 200,
+        "detail": "direct /ready probe of the service"
+       },
+       {
+        "name": "prometheus_target_up",
+        "passed": true,
+        "observed": 1,
+        "threshold": 1,
+        "detail": "Prometheus scrape target"
+       },
+       {
+        "name": "no_unhealthy_instances",
+        "passed": true,
+        "observed": 0,
+        "threshold": 0,
+        "detail": "demo_service_healthy == 0 count"
+       },
+       {
+        "name": "error_rate",
+        "passed": true,
+        "observed": 0,
+        "threshold": 0.05,
+        "detail": "5xx ratio (30s window)"
+       },
+       {
+        "name": "p95_latency",
+        "passed": true,
+        "observed": 0.0095,
+        "threshold": 0.5,
+        "detail": "p95 latency (30s window)"
+       }
+      ],
+      "summary": "all recovery criteria satisfied"
+     },
+     "error": null,
+     "started_at": "2026-12-05T10:03:21.241952Z",
+     "finished_at": "2026-12-05T10:04:02.889244Z",
+     "duration_ms": 41650.8
+    }
+   ],
+   "total": 1,
+   "page": 1,
+   "page_size": 100
+  },
+  "/audit-logs": {
+   "items": [
+    {
+     "id": "a3e09d3d-0085-4683-841b-af09d887c7aa",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "actor": "agent",
+     "action": "investigation.completed",
+     "details": {
+      "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+      "mode": "deterministic"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:06:13.167090Z"
+    },
+    {
+     "id": "5169c1ce-c3a3-4843-93b9-e6b37f64def7",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "actor": "agent",
+     "action": "incident.status_changed",
+     "details": {
+      "from": "investigating",
+      "to": "awaiting_approval"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:06:13.153074Z"
+    },
+    {
+     "id": "f6480e31-c7d7-4f59-9134-157f312ddaac",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "actor": "agent",
+     "action": "recovery.proposed",
+     "details": {
+      "proposal_id": "bc56657f-09d4-4de3-877b-46e9c77536f8",
+      "action": "restart_pods",
+      "risk": "medium"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:06:13.149786Z"
+    },
+    {
+     "id": "9dabec90-f2c4-443f-8c82-a377480f1e7a",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "actor": "agent",
+     "action": "investigation.started",
+     "details": {
+      "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:06:12.630531Z"
+    },
+    {
+     "id": "9f8d744a-7c25-486c-881c-7ff7e4b0cdd6",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "actor": "agent",
+     "action": "incident.status_changed",
+     "details": {
+      "from": "open",
+      "to": "investigating"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:06:12.626444Z"
+    },
+    {
+     "id": "8b67f194-639d-415d-90b6-6ca192466d36",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "actor": "alertmanager",
+     "action": "incident.created",
+     "details": {
+      "alert": "HighLatency"
+     },
+     "request_id": "7f9c46a741764263",
+     "created_at": "2026-12-05T10:06:12.612998Z"
+    },
+    {
+     "id": "d9d250df-852e-49d4-b669-6e10cdbf5e1b",
+     "incident_id": null,
+     "actor": "user",
+     "action": "simulation.triggered",
+     "details": {
+      "scenario": "high_latency"
+     },
+     "request_id": "c08bf06123134a6e",
+     "created_at": "2026-12-05T10:05:11.144007Z"
+    },
+    {
+     "id": "992c9320-b661-4677-8b09-cf2c5fceb3da",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "alertmanager",
+     "action": "alert.resolved",
+     "details": {
+      "alert_id": "f13f177f-c203-4748-8697-9d855729a5d4"
+     },
+     "request_id": "83aba98edb3d49dd",
+     "created_at": "2026-12-05T10:04:17.629879Z"
+    },
+    {
+     "id": "0c3d243c-eb6a-492f-95d9-0b7f7fab516d",
+     "incident_id": null,
+     "actor": "user",
+     "action": "simulation.reset",
+     "details": {
+      "demo_service": {
+       "version": "1.0.0",
+       "latency_ms": 0,
+       "error_rate": 0,
+       "unhealthy": false,
+       "bad_release": false
+      }
+     },
+     "request_id": "f4ace20c0dca4ae7",
+     "created_at": "2026-12-05T10:04:05.640099Z"
+    },
+    {
+     "id": "444a4d84-c7f7-4291-af12-ecfdca6c5753",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "system",
+     "action": "incident.status_changed",
+     "details": {
+      "from": "recovering",
+      "to": "resolved"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:04:02.896590Z"
+    },
+    {
+     "id": "e6bc1e87-d213-4bbb-9210-591731a74227",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "recovery-engine",
+     "action": "recovery.succeeded",
+     "details": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+      "verification": "all recovery criteria satisfied"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:04:02.889770Z"
+    },
+    {
+     "id": "3b39c173-63dc-4c3b-a2dd-7791ee1e579c",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "recovery-engine",
+     "action": "recovery.started",
+     "details": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+      "action": "rollback_deployment"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:03:21.246857Z"
+    },
+    {
+     "id": "bb5aa809-7923-4b8f-a213-534ea3069ef8",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "user:e2e-test",
+     "action": "incident.status_changed",
+     "details": {
+      "from": "awaiting_approval",
+      "to": "recovering"
+     },
+     "request_id": "b4f498bf0c7e400a",
+     "created_at": "2026-12-05T10:03:21.211632Z"
+    },
+    {
+     "id": "d8cc0937-2f5b-458a-b38d-8b39a2e59c72",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "user:e2e-test",
+     "action": "recovery.approved",
+     "details": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+      "reason": "automated e2e run"
+     },
+     "request_id": "b4f498bf0c7e400a",
+     "created_at": "2026-12-05T10:03:21.208180Z"
+    },
+    {
+     "id": "6c14d4bb-0e00-4f03-9898-efcfd5de7b21",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "agent",
+     "action": "investigation.completed",
+     "details": {
+      "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+      "mode": "deterministic"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:03:19.476159Z"
+    },
+    {
+     "id": "fab4582a-8b88-444f-924a-7ed2a94c4029",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "agent",
+     "action": "incident.status_changed",
+     "details": {
+      "from": "investigating",
+      "to": "awaiting_approval"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:03:19.462242Z"
+    },
+    {
+     "id": "bbaf77bf-add3-4886-8abe-07f4b03ec6ba",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "agent",
+     "action": "recovery.proposed",
+     "details": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+      "action": "rollback_deployment",
+      "risk": "high"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:03:19.459004Z"
+    },
+    {
+     "id": "c754fa55-ed94-4357-b9d2-2e7a6f45da62",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "agent",
+     "action": "investigation.started",
+     "details": {
+      "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:03:18.902984Z"
+    },
+    {
+     "id": "a118d4b6-9e9e-4d8c-8dca-34c47d3e8b15",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "agent",
+     "action": "incident.status_changed",
+     "details": {
+      "from": "open",
+      "to": "investigating"
+     },
+     "request_id": null,
+     "created_at": "2026-12-05T10:03:18.898191Z"
+    },
+    {
+     "id": "16039b21-2d65-4bb9-831a-1923d930b48d",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "actor": "alertmanager",
+     "action": "incident.created",
+     "details": {
+      "alert": "HighErrorRate"
+     },
+     "request_id": "0d6e058c19814f80",
+     "created_at": "2026-12-05T10:03:17.688579Z"
+    },
+    {
+     "id": "eb3c2c57-82bc-4b0a-9c32-47d932576f76",
+     "incident_id": null,
+     "actor": "user",
+     "action": "simulation.triggered",
+     "details": {
+      "scenario": "failed_deployment"
+     },
+     "request_id": "29afe477e4ec4a55",
+     "created_at": "2026-12-05T10:02:19.852068Z"
+    },
+    {
+     "id": "17ce67ac-1f70-43d9-ae0f-559128aeb84c",
+     "incident_id": null,
+     "actor": "user",
+     "action": "simulation.reset",
+     "details": {
+      "demo_service": {
+       "version": "1.0.0",
+       "latency_ms": 0,
+       "error_rate": 0,
+       "unhealthy": false,
+       "bad_release": false
+      }
+     },
+     "request_id": "d99b251a86ed4fb2",
+     "created_at": "2026-12-05T10:02:19.719425Z"
+    }
+   ],
+   "total": 22,
+   "page": 1,
+   "page_size": 100
+  },
+  "/incidents/df012883-220c-4b7e-85ef-d784e7db5fa9": {
+   "id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+   "title": "HighLatency: p95 latency above 1s",
+   "service": "demo-service",
+   "severity": "medium",
+   "status": "awaiting_approval",
+   "summary": "demo-service: HighLatency - 5xx error ratio 0.0%; p95 latency 2.42s",
+   "resolution": null,
+   "created_at": "2026-12-05T10:06:12.609211Z",
+   "updated_at": "2026-12-05T10:06:13.164778Z",
+   "investigation_started_at": "2026-12-05T10:06:12.622133Z",
+   "investigation_finished_at": "2026-12-05T10:06:13.162570Z",
+   "recovery_started_at": null,
+   "resolved_at": null,
+   "alerts": [
+    {
+     "id": "7be17c5a-6490-4d76-a1d9-50b5549e2891",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "fingerprint": "86cfd6219de83cd2",
+     "alert_name": "HighLatency",
+     "status": "firing",
+     "severity": "medium",
+     "service": "demo-service",
+     "labels": {
+      "alertname": "HighLatency",
+      "service": "demo-service",
+      "severity": "medium"
+     },
+     "annotations": {
+      "description": "p95 request latency of demo-service is 2.397s (threshold 1s).",
+      "summary": "p95 latency above 1s"
+     },
+     "starts_at": "2026-12-05T10:06:07.592000Z",
+     "ends_at": null,
+     "generator_url": "http://8860deef739c:9090/graph?g0.expr=histogram_quantile%280.95%2C+sum+by+%28le%29+%28rate%28demo_http_request_duration_seconds_bucket%7Bpath%3D~%22%2Fapi%2F.%2A%22%7D%5B1m%5D%29%29%29+%3E+1&g0.tab=1",
+     "created_at": "2026-12-05T10:06:12.610605Z"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "0418374f-eeb8-4d64-8d9c-7e7fb2e0c369",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "type": "incident_created",
+     "message": "Incident created from alert HighLatency",
+     "data": {
+      "alert_name": "HighLatency",
+      "severity": "medium",
+      "source": "prometheus/alertmanager"
+     },
+     "created_at": "2026-12-05T10:06:12.611876Z"
+    },
+    {
+     "id": "9c6debfa-04d7-4175-9da1-8cac061080e4",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "type": "status_changed",
+     "message": "Investigation started",
+     "data": {
+      "from": "open",
+      "to": "investigating"
+     },
+     "created_at": "2026-12-05T10:06:12.624104Z"
+    },
+    {
+     "id": "c80dffd4-dd77-4ead-b8ed-c0eaa4b8bb4c",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "type": "investigation_step",
+     "message": "Inspecting 1 alert(s)",
+     "data": {
+      "alerts": [
+       "HighLatency"
+      ]
+     },
+     "created_at": "2026-12-05T10:06:12.647996Z"
+    },
+    {
+     "id": "63770d1e-152c-41ac-b570-4d22af935bec",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "type": "diagnosis",
+     "message": "Diagnosis (deterministic, confidence medium): High latency on the running instance(s); cause not determined (no safe rollback target was identified)",
+     "data": {
+      "confirmed": false,
+      "action": "restart_pods",
+      "evidence_refs": [
+       "E2",
+       "E4",
+       "E6",
+       "E1"
+      ]
+     },
+     "created_at": "2026-12-05T10:06:13.099345Z"
+    },
+    {
+     "id": "81c3b4b6-3aeb-4bca-b35b-888da44723d3",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "type": "proposal_created",
+     "message": "Recovery proposed: restart_pods (risk medium)",
+     "data": {
+      "proposal_id": "bc56657f-09d4-4de3-877b-46e9c77536f8",
+      "action": "restart_pods",
+      "params": {
+       "scope": "all",
+       "_current": {
+        "revision": 7,
+        "version": "1.0.0",
+        "replicas": 1
+       },
+       "_targets": [
+        "demo-service-74d4c89669-hnmmc"
+       ]
+      },
+      "risk": "medium",
+      "requires_approval": true
+     },
+     "created_at": "2026-12-05T10:06:13.146498Z"
+    },
+    {
+     "id": "2a627a5d-a6b0-4a5f-92ac-c2a529dfa52a",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "type": "status_changed",
+     "message": "Awaiting human approval for restart_pods",
+     "data": {
+      "from": "investigating",
+      "to": "awaiting_approval"
+     },
+     "created_at": "2026-12-05T10:06:13.151853Z"
+    },
+    {
+     "id": "2cd063bd-b314-4e45-9aa4-f278eb4e0cfc",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "type": "investigation_completed",
+     "message": "Investigation completed (deterministic); recommended action: restart_pods",
+     "data": {
+      "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+      "tool_calls": 8
+     },
+     "created_at": "2026-12-05T10:06:13.165688Z"
+    }
+   ]
+  },
+  "/incidents/a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e": {
+   "id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+   "title": "HighErrorRate: HTTP 5xx error rate above 20%",
+   "service": "demo-service",
+   "severity": "high",
+   "status": "resolved",
+   "summary": "demo-service: HighErrorRate - 5xx error ratio 64.3%; p95 latency 0.01s; 85 ERROR log lines",
+   "resolution": {
+    "outcome": "resolved",
+    "action": "rollback_deployment",
+    "parameters": {
+     "target_revision": 5,
+     "_current": {
+      "revision": 6,
+      "version": "2.0.0",
+      "replicas": 1
+     },
+     "target_version": "1.0.0",
+     "target_image": "agentops/demo-service:1.0.0"
+    },
+    "verification": "all recovery criteria satisfied",
+    "pre_state": {
+     "version": "2.0.0",
+     "revision": 6,
+     "image": "agentops/demo-service:2.0.0",
+     "desired_replicas": 1,
+     "ready_replicas": 1,
+     "pods": [
+      {
+       "name": "demo-service-84755c74d6-lktwf",
+       "ready": true,
+       "restarts": 0
+      }
+     ]
+    },
+    "post_state": {
+     "version": "1.0.0",
+     "revision": 7,
+     "image": "agentops/demo-service:1.0.0",
+     "desired_replicas": 1,
+     "ready_replicas": 1,
+     "pods": [
+      {
+       "name": "demo-service-74d4c89669-hnmmc",
+       "ready": true,
+       "restarts": 0
+      }
+     ]
+    },
+    "recovery_duration_seconds": 41.7
+   },
+   "created_at": "2026-12-05T10:03:17.664274Z",
+   "updated_at": "2026-12-05T10:04:02.894184Z",
+   "investigation_started_at": "2026-12-05T10:03:18.893799Z",
+   "investigation_finished_at": "2026-12-05T10:03:19.468596Z",
+   "recovery_started_at": "2026-12-05T10:03:21.208970Z",
+   "resolved_at": "2026-12-05T10:04:02.894184Z",
+   "alerts": [
+    {
+     "id": "f13f177f-c203-4748-8697-9d855729a5d4",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "fingerprint": "b784cb9ce71ae5a5",
+     "alert_name": "HighErrorRate",
+     "status": "resolved",
+     "severity": "high",
+     "service": "demo-service",
+     "labels": {
+      "alertname": "HighErrorRate",
+      "service": "demo-service",
+      "severity": "high"
+     },
+     "annotations": {
+      "description": "More than 20% of demo-service API requests returned 5xx over the last minute (value 52.47%).",
+      "summary": "HTTP 5xx error rate above 20%"
+     },
+     "starts_at": "2026-12-05T10:03:12.592000Z",
+     "ends_at": "2026-12-05T10:04:12.592000Z",
+     "generator_url": "http://8860deef739c:9090/graph?g0.expr=sum%28rate%28demo_http_requests_total%7Bpath%3D~%22%2Fapi%2F.%2A%22%2Cstatus%3D~%225..%22%7D%5B1m%5D%29%29+%2F+sum%28rate%28demo_http_requests_total%7Bpath%3D~%22%2Fapi%2F.%2A%22%7D%5B1m%5D%29%29+%3E+0.2&g0.tab=1",
+     "created_at": "2026-12-05T10:03:17.672255Z"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "6b5afa97-3eb0-4682-b13e-2fe47c7a7b8d",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "incident_created",
+     "message": "Incident created from alert HighErrorRate",
+     "data": {
+      "alert_name": "HighErrorRate",
+      "severity": "high",
+      "source": "prometheus/alertmanager"
+     },
+     "created_at": "2026-12-05T10:03:17.681793Z"
+    },
+    {
+     "id": "34602c38-e092-4458-95e9-53ef0573b3b9",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "status_changed",
+     "message": "Investigation started",
+     "data": {
+      "from": "open",
+      "to": "investigating"
+     },
+     "created_at": "2026-12-05T10:03:18.897177Z"
+    },
+    {
+     "id": "6592586f-dbd8-4ab1-9f1b-089a36b393bb",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "investigation_step",
+     "message": "Inspecting 1 alert(s)",
+     "data": {
+      "alerts": [
+       "HighErrorRate"
+      ]
+     },
+     "created_at": "2026-12-05T10:03:18.917250Z"
+    },
+    {
+     "id": "b642a950-39c4-495d-96e8-5d7f3dd859af",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "diagnosis",
+     "message": "Diagnosis (deterministic, confidence high): Regression introduced by release 2.0.0 (revision 6), rolled out shortly before the alert; errors logged: 'Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)'",
+     "data": {
+      "confirmed": true,
+      "action": "rollback_deployment",
+      "evidence_refs": [
+       "E2",
+       "E4",
+       "E8",
+       "E6",
+       "E1"
+      ]
+     },
+     "created_at": "2026-12-05T10:03:19.420149Z"
+    },
+    {
+     "id": "2a22cf18-e2a0-4308-baeb-fbcbba6609f8",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "proposal_created",
+     "message": "Recovery proposed: rollback_deployment (risk high)",
+     "data": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+      "action": "rollback_deployment",
+      "params": {
+       "target_revision": 5,
+       "_current": {
+        "revision": 6,
+        "version": "2.0.0",
+        "replicas": 1
+       },
+       "target_version": "1.0.0",
+       "target_image": "agentops/demo-service:1.0.0"
+      },
+      "risk": "high",
+      "requires_approval": true
+     },
+     "created_at": "2026-12-05T10:03:19.457979Z"
+    },
+    {
+     "id": "74e94e5c-bbdc-45bc-90ec-1f9096d4dd45",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "status_changed",
+     "message": "Awaiting human approval for rollback_deployment",
+     "data": {
+      "from": "investigating",
+      "to": "awaiting_approval"
+     },
+     "created_at": "2026-12-05T10:03:19.461246Z"
+    },
+    {
+     "id": "3225d914-3032-4d5f-a287-ba898f839b4e",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "investigation_completed",
+     "message": "Investigation completed (deterministic); recommended action: rollback_deployment",
+     "data": {
+      "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+      "tool_calls": 8
+     },
+     "created_at": "2026-12-05T10:03:19.473784Z"
+    },
+    {
+     "id": "3ef437e4-5dad-4d44-9726-140ad304bccb",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "proposal_approved",
+     "message": "e2e-test approved rollback_deployment",
+     "data": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+      "reason": "automated e2e run"
+     },
+     "created_at": "2026-12-05T10:03:21.204993Z"
+    },
+    {
+     "id": "51e25f95-2b9d-4d61-bc59-c19926bd42b0",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "status_changed",
+     "message": "Executing rollback_deployment (approved)",
+     "data": {
+      "from": "awaiting_approval",
+      "to": "recovering"
+     },
+     "created_at": "2026-12-05T10:03:21.210723Z"
+    },
+    {
+     "id": "2c09eb7a-f4b8-471f-addb-15a585df2ad1",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "recovery_started",
+     "message": "Executing rollback_deployment",
+     "data": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45"
+     },
+     "created_at": "2026-12-05T10:03:21.239677Z"
+    },
+    {
+     "id": "55c737a0-1f80-4700-9596-4a3af6e2f08a",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "recovery_pre_state",
+     "message": "Recorded pre-recovery state",
+     "data": {
+      "current_version": "2.0.0",
+      "target_version": "1.0.0",
+      "validation": [
+       {
+        "name": "action_permitted",
+        "ok": true,
+        "detail": "'rollback_deployment' is in the allow-list"
+       },
+       {
+        "name": "parameters_valid",
+        "ok": true,
+        "detail": "parameters match the action schema"
+       },
+       {
+        "name": "scope_restricted",
+        "ok": true,
+        "detail": "namespace=agentops-demo deployment=demo-service (fixed, not parameterisable)"
+       },
+       {
+        "name": "cluster_reachable",
+        "ok": true,
+        "detail": "deployment state read from Kubernetes"
+       },
+       {
+        "name": "target_exists",
+        "ok": true,
+        "detail": "target revision/version found in rollout history"
+       },
+       {
+        "name": "target_differs_from_current",
+        "ok": true,
+        "detail": "current revision=6, target=5"
+       },
+       {
+        "name": "target_version_known",
+        "ok": true,
+        "detail": "target image agentops/demo-service:1.0.0"
+       }
+      ]
+     },
+     "created_at": "2026-12-05T10:03:21.316966Z"
+    },
+    {
+     "id": "a327a5ed-f868-45c1-9fd6-9bd28b7bee66",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "recovery_executed",
+     "message": "rollback_deployment applied; waiting for rollout",
+     "data": {
+      "rolled_back_to_revision": 5,
+      "deployment": {
+       "name": "demo-service",
+       "namespace": "agentops-demo",
+       "desired_replicas": 1,
+       "ready_replicas": 1,
+       "updated_replicas": 1,
+       "available_replicas": 1,
+       "image": "agentops/demo-service:1.0.0",
+       "version": "1.0.0",
+       "revision": 6,
+       "generation": 7,
+       "observed_generation": 6,
+       "strategy": "RollingUpdate",
+       "conditions": [
+        {
+         "type": "Available",
+         "status": "True",
+         "reason": "MinimumReplicasAvailable"
+        },
+        {
+         "type": "Progressing",
+         "status": "True",
+         "reason": "NewReplicaSetAvailable"
+        }
+       ]
+      }
+     },
+     "created_at": "2026-12-05T10:03:21.371531Z"
+    },
+    {
+     "id": "b00879a5-578f-42be-ba86-c5732b908fc7",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "verification_passed",
+     "message": "all recovery criteria satisfied",
+     "data": {
+      "checks": [
+       {
+        "name": "deployment_rollout_complete",
+        "passed": true,
+        "observed": {
+         "desired": 1,
+         "ready": 1,
+         "updated": 1
+        },
+        "threshold": "updated=ready=available=desired",
+        "detail": "Kubernetes deployment status"
+       },
+       {
+        "name": "deployment_version",
+        "passed": true,
+        "observed": "1.0.0",
+        "threshold": "1.0.0",
+        "detail": "deployed image version"
+       },
+       {
+        "name": "pods_healthy",
+        "passed": true,
+        "observed": {
+         "pods": 1,
+         "not_ready": []
+        },
+        "threshold": "all pods ready",
+        "detail": "Kubernetes pod status"
+       },
+       {
+        "name": "service_ready_probe",
+        "passed": true,
+        "observed": 200,
+        "threshold": 200,
+        "detail": "direct /ready probe of the service"
+       },
+       {
+        "name": "prometheus_target_up",
+        "passed": true,
+        "observed": 1,
+        "threshold": 1,
+        "detail": "Prometheus scrape target"
+       },
+       {
+        "name": "no_unhealthy_instances",
+        "passed": true,
+        "observed": 0,
+        "threshold": 0,
+        "detail": "demo_service_healthy == 0 count"
+       },
+       {
+        "name": "error_rate",
+        "passed": true,
+        "observed": 0,
+        "threshold": 0.05,
+        "detail": "5xx ratio (30s window)"
+       },
+       {
+        "name": "p95_latency",
+        "passed": true,
+        "observed": 0.0095,
+        "threshold": 0.5,
+        "detail": "p95 latency (30s window)"
+       }
+      ],
+      "attempts": 2
+     },
+     "created_at": "2026-12-05T10:04:02.885713Z"
+    },
+    {
+     "id": "243155b5-66ff-48a9-ae32-7f9afc785753",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "status_changed",
+     "message": "Incident resolved: recovery verified",
+     "data": {
+      "from": "recovering",
+      "to": "resolved"
+     },
+     "created_at": "2026-12-05T10:04:02.895698Z"
+    },
+    {
+     "id": "15114b40-774f-464f-b5a6-d3b11d20d396",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "type": "alert_resolved",
+     "message": "Alert HighErrorRate is now resolved",
+     "data": {
+      "alert_id": "f13f177f-c203-4748-8697-9d855729a5d4",
+      "alert_name": "HighErrorRate"
+     },
+     "created_at": "2026-12-05T10:04:17.628881Z"
+    }
+   ]
+  },
+  "/agent/executions/93a7ee39-89b0-40cd-bed2-443e292d5741": {
+   "id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+   "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+   "mode": "deterministic",
+   "status": "completed",
+   "current_node": "propose",
+   "diagnosis": {
+    "incident_summary": "demo-service: HighLatency - 5xx error ratio 0.0%; p95 latency 2.42s",
+    "observed_symptoms": [
+     "5xx error ratio 0.0%",
+     "p95 latency 2.42s"
+    ],
+    "evidence": [
+     {
+      "id": "E1",
+      "source": "alert",
+      "tool": "alertmanager_webhook",
+      "summary": "Alert HighLatency (medium) fired at 2026-12-05T10:06:07.592000+00:00: p95 request latency of demo-service is 2.397s (threshold 1s).",
+      "data": {
+       "labels": {
+        "alertname": "HighLatency",
+        "service": "demo-service",
+        "severity": "medium"
+       },
+       "annotations": {
+        "description": "p95 request latency of demo-service is 2.397s (threshold 1s).",
+        "summary": "p95 latency above 1s"
+       },
+       "starts_at": "2026-12-05T10:06:07.592000+00:00"
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E2",
+      "source": "prometheus",
+      "tool": "get_service_metrics",
+      "summary": "Prometheus (1m window): 5xx ratio 0.0%, p95 latency 2.42s, 0.5 req/s, unhealthy instances 0, up=1, versions ['1.0.0']",
+      "data": {
+       "window": "1m",
+       "source": "prometheus",
+       "request_rate_per_s": 0.45454545454545453,
+       "error_rate_per_s": 0,
+       "error_ratio": 0,
+       "p95_latency_seconds": 2.425,
+       "active_requests": 1,
+       "healthy_instances": 1,
+       "unhealthy_instances": 0,
+       "up": 1,
+       "memory_bytes": 57110528,
+       "cpu_cores": 0.0052727272727272735,
+       "versions": [
+        "1.0.0"
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E3",
+      "source": "service_probe",
+      "tool": "get_service_health",
+      "summary": "Direct probe: /health=200, /ready=200",
+      "data": {
+       "service": "demo-service",
+       "probe": {
+        "health": {
+         "status_code": 200,
+         "status": "ok",
+         "version": "1.0.0"
+        },
+        "ready": {
+         "status_code": 200,
+         "status": "ready",
+         "version": "1.0.0"
+        }
+       },
+       "prometheus": {
+        "up": 1,
+        "healthy_instances": 1,
+        "unhealthy_instances": 0,
+        "versions": [
+         "1.0.0"
+        ]
+       },
+       "kubernetes": {
+        "pods_total": 1,
+        "pods_ready": 1
+       },
+       "healthy": true
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E4",
+      "source": "loki",
+      "tool": "get_recent_logs",
+      "summary": "Loki: 100 log lines in last 10m, levels {'WARNING': 28, 'INFO': 72}, 0 ERROR; top messages: 'GET /api/orders/N -> N' x24; 'GET /api/orders -> N' x3; 'fault injected' x1; error log versions: n/a",
+      "data": {
+       "level_counts": {
+        "WARNING": 28,
+        "INFO": 72
+       },
+       "top_error_messages": [
+        {
+         "message": "GET /api/orders/N -> N",
+         "count": 24
+        },
+        {
+         "message": "GET /api/orders -> N",
+         "count": 3
+        },
+        {
+         "message": "fault injected",
+         "count": 1
+        }
+       ],
+       "sample": []
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E5",
+      "source": "kubernetes",
+      "tool": "get_kubernetes_pods",
+      "summary": "Kubernetes: 1/1 pods ready; restarts [0]; images ['docker.io/agentops/demo-service:1.0.0']",
+      "data": {
+       "pods": [
+        {
+         "name": "demo-service-74d4c89669-hnmmc",
+         "phase": "Running",
+         "ready": true,
+         "restarts": 0,
+         "image": "docker.io/agentops/demo-service:1.0.0",
+         "version": "1.0.0",
+         "waiting_reason": null,
+         "node": "agentops-control-plane",
+         "started_at": "2026-12-05T10:03:21+00:00",
+         "deleting": false
+        }
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E6",
+      "source": "kubernetes",
+      "tool": "get_deployment_status",
+      "summary": "Deployment demo-service: revision 7 running 1.0.0 (1/1 ready)",
+      "data": {
+       "name": "demo-service",
+       "namespace": "agentops-demo",
+       "desired_replicas": 1,
+       "ready_replicas": 1,
+       "updated_replicas": 1,
+       "available_replicas": 1,
+       "image": "agentops/demo-service:1.0.0",
+       "version": "1.0.0",
+       "revision": 7,
+       "generation": 7,
+       "observed_generation": 7,
+       "strategy": "RollingUpdate",
+       "conditions": [
+        {
+         "type": "Available",
+         "status": "True",
+         "reason": "MinimumReplicasAvailable"
+        },
+        {
+         "type": "Progressing",
+         "status": "True",
+         "reason": "NewReplicaSetAvailable"
+        }
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E7",
+      "source": "kubernetes",
+      "tool": "get_deployment_history",
+      "summary": "Rollout history (newest first, * current): rev 7=1.0.0@2026-12-05T09:39:11*, rev 6=2.0.0@2026-12-05T09:42:02",
+      "data": {
+       "revisions": [
+        {
+         "revision": 7,
+         "image": "agentops/demo-service:1.0.0",
+         "version": "1.0.0",
+         "created_at": "2026-12-05T09:39:11+00:00",
+         "replicas": 1,
+         "ready_replicas": 1,
+         "change_cause": "agentops rollback to revision 5",
+         "is_current": true
+        },
+        {
+         "revision": 6,
+         "image": "agentops/demo-service:2.0.0",
+         "version": "2.0.0",
+         "created_at": "2026-12-05T09:42:02+00:00",
+         "replicas": 0,
+         "ready_replicas": 0,
+         "change_cause": "simulated faulty release 2.0.0",
+         "is_current": false
+        }
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E8",
+      "source": "kubernetes",
+      "tool": "get_deployment_history",
+      "summary": "Revision 7 (1.0.0) was created 2026-12-05T09:39:11, before the first alert at 2026-12-05T10:06:07; previous revision 6 ran 2.0.0",
+      "data": {
+       "current": {
+        "revision": 7,
+        "image": "agentops/demo-service:1.0.0",
+        "version": "1.0.0",
+        "created_at": "2026-12-05T09:39:11+00:00",
+        "replicas": 1,
+        "ready_replicas": 1,
+        "change_cause": "agentops rollback to revision 5",
+        "is_current": true
+       },
+       "previous": {
+        "revision": 6,
+        "image": "agentops/demo-service:2.0.0",
+        "version": "2.0.0",
+        "created_at": "2026-12-05T09:42:02+00:00",
+        "replicas": 0,
+        "ready_replicas": 0,
+        "change_cause": "simulated faulty release 2.0.0",
+        "is_current": false
+       }
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E9",
+      "source": "postgres",
+      "tool": "get_previous_incidents",
+      "summary": "1 earlier incident(s) for this service; resolved by: ['rollback_deployment']",
+      "data": {
+       "incidents": [
+        {
+         "id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+         "title": "HighErrorRate: HTTP 5xx error rate above 20%",
+         "severity": "high",
+         "status": "resolved",
+         "created_at": "2026-12-05T10:03:17.664274+00:00",
+         "resolution": {
+          "outcome": "resolved",
+          "action": "rollback_deployment",
+          "parameters": {
+           "target_revision": 5,
+           "_current": {
+            "revision": 6,
+            "version": "2.0.0",
+            "replicas": 1
+           },
+           "target_version": "1.0.0",
+           "target_image": "agentops/demo-service:1.0.0"
+          },
+          "verification": "all recovery criteria satisfied",
+          "pre_state": {
+           "version": "2.0.0",
+           "revision": 6,
+           "image": "agentops/demo-service:2.0.0",
+           "desired_replicas": 1,
+           "ready_replicas": 1,
+           "pods": [
+            {
+             "name": "demo-service-84755c74d6-lktwf",
+             "ready": true,
+             "restarts": 0
+            }
+           ]
+          },
+          "post_state": {
+           "version": "1.0.0",
+           "revision": 7,
+           "image": "agentops/demo-service:1.0.0",
+           "desired_replicas": 1,
+           "ready_replicas": 1,
+           "pods": [
+            {
+             "name": "demo-service-74d4c89669-hnmmc",
+             "ready": true,
+             "restarts": 0
+            }
+           ]
+          },
+          "recovery_duration_seconds": 41.7
+         }
+        }
+       ]
+      },
+      "confirmed": true
+     }
+    ],
+    "root_cause": {
+     "description": "High latency on the running instance(s); cause not determined (no safe rollback target was identified)",
+     "confirmed": false,
+     "evidence_refs": [
+      "E2",
+      "E4",
+      "E6",
+      "E1"
+     ]
+    },
+    "hypotheses": [
+     "Instance-level degradation (resource contention or a stuck dependency)",
+     "Capacity shortfall under load (would call for scale-out)"
+    ],
+    "confidence": "medium",
+    "recommended_action": {
+     "action_type": "restart_pods",
+     "parameters": {
+      "scope": "all"
+     },
+     "rationale": "Restarting pods clears instance-level state and is the least invasive action available; no safe rollback target was identified."
+    },
+    "risk_assessment": {
+     "level": "medium",
+     "factors": [
+      "root cause unconfirmed: restart may not fix the issue",
+      "restart briefly interrupts the pod(s)"
+     ]
+    },
+    "verification_criteria": {
+     "max_error_ratio": 0.05,
+     "max_p95_latency_seconds": 0.5,
+     "require_all_pods_ready": true,
+     "expected_version": null
+    },
+    "data_gaps": [],
+    "analysis_mode": "deterministic",
+    "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis"
+   },
+   "error": null,
+   "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis",
+   "started_at": "2026-12-05T10:06:12.628618Z",
+   "finished_at": "2026-12-05T10:06:13.162570Z",
+   "state": {
+    "completed_nodes": [
+     "inspect_alert",
+     "collect_metrics",
+     "collect_logs",
+     "collect_kubernetes",
+     "check_health",
+     "previous_incidents",
+     "analyze",
+     "propose"
+    ],
+    "tools_called": [
+     "get_service_metrics",
+     "get_recent_logs",
+     "get_kubernetes_pods",
+     "get_deployment_status",
+     "get_deployment_history",
+     "get_service_health",
+     "get_previous_incidents",
+     "propose_recovery_action"
+    ]
+   },
+   "tool_executions": [
+    {
+     "id": "1635c100-2d4a-42c1-a53c-1703958782b2",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "get_service_metrics",
+     "input": {
+      "window": "1m"
+     },
+     "output": {
+      "window": "1m",
+      "source": "prometheus",
+      "request_rate_per_s": 0.45454545454545453,
+      "error_rate_per_s": 0,
+      "error_ratio": 0,
+      "p95_latency_seconds": 2.425,
+      "active_requests": 1,
+      "healthy_instances": 1,
+      "unhealthy_instances": 0,
+      "up": 1,
+      "memory_bytes": 57110528,
+      "cpu_cores": 0.0052727272727272735,
+      "versions": [
+       "1.0.0"
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 120.39,
+     "created_at": "2026-12-05T10:06:12.775258Z"
+    },
+    {
+     "id": "ad0dd3e0-a99a-47e1-b5b1-8db26ef038ee",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "get_recent_logs",
+     "input": {
+      "minutes": 10,
+      "limit": 100
+     },
+     "output": {
+      "query": "{service=\"demo-service\"}",
+      "window_minutes": 10,
+      "count": 100,
+      "level_counts": {
+       "WARNING": 28,
+       "INFO": 72
+      },
+      "top_error_messages": [
+       {
+        "message": "GET /api/orders/N -> N",
+        "count": 24
+       },
+       {
+        "message": "GET /api/orders -> N",
+        "count": 3
+       },
+       {
+        "message": "fault injected",
+        "count": 1
+       }
+      ],
+      "entries": [
+       {
+        "ts_ns": "1796465170570889618",
+        "raw": "{\"timestamp\": \"2026-12-05T10:06:10.570501+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-2baaf59f\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/32 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+        "timestamp": "2026-12-05T10:06:10.570501+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/32 -> 200",
+        "request_id": "synthetic-2baaf59f",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465168368180222",
+        "raw": "{\"timestamp\": \"2026-12-05T10:06:08.367647+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e3a154eb\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2000.8}",
+        "timestamp": "2026-12-05T10:06:08.367647+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-e3a154eb",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465166165984568",
+        "raw": "{\"timestamp\": \"2026-12-05T10:06:06.165568+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-4e47cc6c\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2000.9}",
+        "timestamp": "2026-12-05T10:06:06.165568+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-4e47cc6c",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465163962517827",
+        "raw": "{\"timestamp\": \"2026-12-05T10:06:03.962129+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e7a91846\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/23 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.3}",
+        "timestamp": "2026-12-05T10:06:03.962129+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/23 -> 200",
+        "request_id": "synthetic-e7a91846",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465161759294403",
+        "raw": "{\"timestamp\": \"2026-12-05T10:06:01.758850+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-c32e382c\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/7 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+        "timestamp": "2026-12-05T10:06:01.758850+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/7 -> 200",
+        "request_id": "synthetic-c32e382c",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465159557110060",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:59.556674+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-3d7fc7d4\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/31 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.4}",
+        "timestamp": "2026-12-05T10:05:59.556674+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/31 -> 200",
+        "request_id": "synthetic-3d7fc7d4",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465157353649829",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:57.353151+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-57954eab\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/30 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+        "timestamp": "2026-12-05T10:05:57.353151+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/30 -> 200",
+        "request_id": "synthetic-57954eab",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465155149815524",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:55.149247+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-90b9c534\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/16 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.9}",
+        "timestamp": "2026-12-05T10:05:55.149247+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/16 -> 200",
+        "request_id": "synthetic-90b9c534",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465152945978651",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:52.945582+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-52632a33\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/42 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+        "timestamp": "2026-12-05T10:05:52.945582+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/42 -> 200",
+        "request_id": "synthetic-52632a33",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465150743616705",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:50.743258+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-cd1a3244\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/56 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2000.8}",
+        "timestamp": "2026-12-05T10:05:50.743258+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/56 -> 404",
+        "request_id": "synthetic-cd1a3244",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 404
+       },
+       {
+        "ts_ns": "1796465148541369283",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:48.540796+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-d7ba11ec\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/44 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.9}",
+        "timestamp": "2026-12-05T10:05:48.540796+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/44 -> 200",
+        "request_id": "synthetic-d7ba11ec",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465146338024596",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:46.337608+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e82e786a\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/16 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.2}",
+        "timestamp": "2026-12-05T10:05:46.337608+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/16 -> 200",
+        "request_id": "synthetic-e82e786a",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465144135112396",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:44.134084+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-8c54b8f6\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/60 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.6}",
+        "timestamp": "2026-12-05T10:05:44.134084+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/60 -> 404",
+        "request_id": "synthetic-8c54b8f6",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 404
+       },
+       {
+        "ts_ns": "1796465141930726204",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:41.930180+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-fd3779a8\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/38 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.1}",
+        "timestamp": "2026-12-05T10:05:41.930180+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/38 -> 200",
+        "request_id": "synthetic-fd3779a8",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465139728781095",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:39.728215+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-951f257d\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/38 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.4}",
+        "timestamp": "2026-12-05T10:05:39.728215+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/38 -> 200",
+        "request_id": "synthetic-951f257d",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465137526275344",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:37.525808+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-179bf599\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/60 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.4}",
+        "timestamp": "2026-12-05T10:05:37.525808+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/60 -> 404",
+        "request_id": "synthetic-179bf599",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 404
+       },
+       {
+        "ts_ns": "1796465135322415056",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:35.321781+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e44e7965\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/1 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.8}",
+        "timestamp": "2026-12-05T10:05:35.321781+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/1 -> 200",
+        "request_id": "synthetic-e44e7965",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465133119504370",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:33.118919+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-ce49de08\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/54 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.0}",
+        "timestamp": "2026-12-05T10:05:33.118919+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/54 -> 404",
+        "request_id": "synthetic-ce49de08",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 404
+       },
+       {
+        "ts_ns": "1796465130915766580",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:30.915208+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-6211d67e\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2001.2}",
+        "timestamp": "2026-12-05T10:05:30.915208+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-6211d67e",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465128712419288",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:28.711849+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-ddc2d4f7\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/31 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.4}",
+        "timestamp": "2026-12-05T10:05:28.711849+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/31 -> 200",
+        "request_id": "synthetic-ddc2d4f7",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465126509090115",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:26.508555+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-da52108b\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/3 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.3}",
+        "timestamp": "2026-12-05T10:05:26.508555+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/3 -> 200",
+        "request_id": "synthetic-da52108b",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465124306003534",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:24.305630+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-a9d3a848\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/46 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.0}",
+        "timestamp": "2026-12-05T10:05:24.305630+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/46 -> 200",
+        "request_id": "synthetic-a9d3a848",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465122104608758",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:22.103807+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-25278ef1\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/42 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.5}",
+        "timestamp": "2026-12-05T10:05:22.103807+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/42 -> 200",
+        "request_id": "synthetic-25278ef1",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465119900221234",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:19.899791+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-b96ccd66\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/56 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2000.7}",
+        "timestamp": "2026-12-05T10:05:19.899791+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/56 -> 404",
+        "request_id": "synthetic-b96ccd66",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 404
+       },
+       {
+        "ts_ns": "1796465117698112729",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:17.697672+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-538b977a\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/51 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.4}",
+        "timestamp": "2026-12-05T10:05:17.697672+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/51 -> 404",
+        "request_id": "synthetic-538b977a",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 404
+       },
+       {
+        "ts_ns": "1796465115494705811",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:15.494307+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-74681af3\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/4 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.7}",
+        "timestamp": "2026-12-05T10:05:15.494307+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/4 -> 200",
+        "request_id": "synthetic-74681af3",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465113292836584",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:13.291907+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-c5c81051\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/27 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.6}",
+        "timestamp": "2026-12-05T10:05:13.291907+00:00",
+        "level": "WARNING",
+        "message": "GET /api/orders/27 -> 200",
+        "request_id": "synthetic-c5c81051",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465111138668773",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:11.138203+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"ea2930c30f6f4e80\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"fault injected\", \"error\": \"latency\"}",
+        "timestamp": "2026-12-05T10:05:11.138203+00:00",
+        "level": "WARNING",
+        "message": "fault injected",
+        "request_id": "ea2930c30f6f4e80",
+        "version": "1.0.0"
+       },
+       {
+        "ts_ns": "1796465111088661627",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:11.088143+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-d9a58017\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 0.6}",
+        "timestamp": "2026-12-05T10:05:11.088143+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-d9a58017",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465110885584688",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:10.885115+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-944c44f7\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/47 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.6}",
+        "timestamp": "2026-12-05T10:05:10.885115+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/47 -> 200",
+        "request_id": "synthetic-944c44f7",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465110682765156",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:10.682415+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-cd714d84\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 0.6}",
+        "timestamp": "2026-12-05T10:05:10.682415+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-cd714d84",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465110479818624",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:10.479273+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-1e6f7bb5\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/32 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.6}",
+        "timestamp": "2026-12-05T10:05:10.479273+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/32 -> 200",
+        "request_id": "synthetic-1e6f7bb5",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465110276417061",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:10.275998+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-84aaa8b8\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 0.6}",
+        "timestamp": "2026-12-05T10:05:10.275998+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-84aaa8b8",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465110075135947",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:10.074636+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-48791825\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/47 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.8}",
+        "timestamp": "2026-12-05T10:05:10.074636+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/47 -> 200",
+        "request_id": "synthetic-48791825",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465109871333396",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:09.870842+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-d5c80f76\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 1.1}",
+        "timestamp": "2026-12-05T10:05:09.870842+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-d5c80f76",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465109667648618",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:09.667313+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-bfddb7b4\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/2 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.4}",
+        "timestamp": "2026-12-05T10:05:09.667313+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/2 -> 200",
+        "request_id": "synthetic-bfddb7b4",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465109466206529",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:09.465721+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-97b3da5d\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/2 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.5}",
+        "timestamp": "2026-12-05T10:05:09.465721+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/2 -> 200",
+        "request_id": "synthetic-97b3da5d",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465109263643732",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:09.263225+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-a6de80f4\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 0.6}",
+        "timestamp": "2026-12-05T10:05:09.263225+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-a6de80f4",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465109061058378",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:09.060430+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-e98bc649\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 0.6}",
+        "timestamp": "2026-12-05T10:05:09.060430+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-e98bc649",
+        "version": "1.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796465108858159558",
+        "raw": "{\"timestamp\": \"2026-12-05T10:05:08.857783+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-23261440\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/13 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.4}",
+        "timestamp": "2026-12-05T10:05:08.857783+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/13 -> 200",
+        "request_id": "synthetic-23261440",
+        "version": "1.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       }
+      ],
+      "entries_truncated": true
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 26.06,
+     "created_at": "2026-12-05T10:06:12.810346Z"
+    },
+    {
+     "id": "9723f7ff-8b6b-4232-9c8b-cce7a4d5f719",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "get_kubernetes_pods",
+     "input": null,
+     "output": {
+      "pods": [
+       {
+        "name": "demo-service-74d4c89669-hnmmc",
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0,
+        "image": "docker.io/agentops/demo-service:1.0.0",
+        "version": "1.0.0",
+        "waiting_reason": null,
+        "node": "agentops-control-plane",
+        "started_at": "2026-12-05T10:03:21+00:00",
+        "deleting": false
+       }
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 54.27,
+     "created_at": "2026-12-05T10:06:12.874388Z"
+    },
+    {
+     "id": "15631f69-ce75-489c-88ff-a26269725159",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "get_deployment_status",
+     "input": null,
+     "output": {
+      "name": "demo-service",
+      "namespace": "agentops-demo",
+      "desired_replicas": 1,
+      "ready_replicas": 1,
+      "updated_replicas": 1,
+      "available_replicas": 1,
+      "image": "agentops/demo-service:1.0.0",
+      "version": "1.0.0",
+      "revision": 7,
+      "generation": 7,
+      "observed_generation": 7,
+      "strategy": "RollingUpdate",
+      "conditions": [
+       {
+        "type": "Available",
+        "status": "True",
+        "reason": "MinimumReplicasAvailable"
+       },
+       {
+        "type": "Progressing",
+        "status": "True",
+        "reason": "NewReplicaSetAvailable"
+       }
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 11.59,
+     "created_at": "2026-12-05T10:06:12.888626Z"
+    },
+    {
+     "id": "486c6a88-33b1-48c1-82e6-540c32d2bb38",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "get_deployment_history",
+     "input": null,
+     "output": {
+      "revisions": [
+       {
+        "revision": 7,
+        "image": "agentops/demo-service:1.0.0",
+        "version": "1.0.0",
+        "created_at": "2026-12-05T09:39:11+00:00",
+        "replicas": 1,
+        "ready_replicas": 1,
+        "change_cause": "agentops rollback to revision 5",
+        "is_current": true
+       },
+       {
+        "revision": 6,
+        "image": "agentops/demo-service:2.0.0",
+        "version": "2.0.0",
+        "created_at": "2026-12-05T09:42:02+00:00",
+        "replicas": 0,
+        "ready_replicas": 0,
+        "change_cause": "simulated faulty release 2.0.0",
+        "is_current": false
+       }
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 20.96,
+     "created_at": "2026-12-05T10:06:12.911983Z"
+    },
+    {
+     "id": "873194f4-7b6e-415a-8066-1b54d5d797fa",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "get_service_health",
+     "input": null,
+     "output": {
+      "service": "demo-service",
+      "probe": {
+       "health": {
+        "status_code": 200,
+        "status": "ok",
+        "version": "1.0.0"
+       },
+       "ready": {
+        "status_code": 200,
+        "status": "ready",
+        "version": "1.0.0"
+       }
+      },
+      "prometheus": {
+       "up": 1,
+       "healthy_instances": 1,
+       "unhealthy_instances": 0,
+       "versions": [
+        "1.0.0"
+       ]
+      },
+      "kubernetes": {
+       "pods_total": 1,
+       "pods_ready": 1
+      },
+      "healthy": true
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 143.7,
+     "created_at": "2026-12-05T10:06:13.065383Z"
+    },
+    {
+     "id": "5a7f6388-2ca0-4e22-a16e-84997957b327",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "get_previous_incidents",
+     "input": null,
+     "output": {
+      "incidents": [
+       {
+        "id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+        "title": "HighErrorRate: HTTP 5xx error rate above 20%",
+        "severity": "high",
+        "status": "resolved",
+        "created_at": "2026-12-05T10:03:17.664274+00:00",
+        "resolution": {
+         "outcome": "resolved",
+         "action": "rollback_deployment",
+         "parameters": {
+          "target_revision": 5,
+          "_current": {
+           "revision": 6,
+           "version": "2.0.0",
+           "replicas": 1
+          },
+          "target_version": "1.0.0",
+          "target_image": "agentops/demo-service:1.0.0"
+         },
+         "verification": "all recovery criteria satisfied",
+         "pre_state": {
+          "version": "2.0.0",
+          "revision": 6,
+          "image": "agentops/demo-service:2.0.0",
+          "desired_replicas": 1,
+          "ready_replicas": 1,
+          "pods": [
+           {
+            "name": "demo-service-84755c74d6-lktwf",
+            "ready": true,
+            "restarts": 0
+           }
+          ]
+         },
+         "post_state": {
+          "version": "1.0.0",
+          "revision": 7,
+          "image": "agentops/demo-service:1.0.0",
+          "desired_replicas": 1,
+          "ready_replicas": 1,
+          "pods": [
+           {
+            "name": "demo-service-74d4c89669-hnmmc",
+            "ready": true,
+            "restarts": 0
+           }
+          ]
+         },
+         "recovery_duration_seconds": 41.7
+        }
+       }
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 3.99,
+     "created_at": "2026-12-05T10:06:13.083570Z"
+    },
+    {
+     "id": "83a18fda-5c13-45dd-9826-df77814462f0",
+     "execution_id": "93a7ee39-89b0-40cd-bed2-443e292d5741",
+     "incident_id": "df012883-220c-4b7e-85ef-d784e7db5fa9",
+     "tool_name": "propose_recovery_action",
+     "input": {
+      "action_type": "restart_pods",
+      "parameters": {
+       "scope": "all"
+      },
+      "rationale": "Restarting pods clears instance-level state and is the least invasive action available; no safe rollback target was identified.",
+      "verification_criteria": {
+       "max_error_ratio": 0.05,
+       "max_p95_latency_seconds": 0.5,
+       "require_all_pods_ready": true,
+       "expected_version": null
+      }
+     },
+     "output": {
+      "proposal_id": "bc56657f-09d4-4de3-877b-46e9c77536f8",
+      "status": "pending_approval",
+      "risk": "medium",
+      "requires_approval": true,
+      "validation": {
+       "ok": true,
+       "params": {
+        "scope": "all",
+        "_current": {
+         "revision": 7,
+         "version": "1.0.0",
+         "replicas": 1
+        },
+        "_targets": [
+         "demo-service-74d4c89669-hnmmc"
+        ]
+       },
+       "checks": [
+        {
+         "name": "action_permitted",
+         "ok": true,
+         "detail": "'restart_pods' is in the allow-list"
+        },
+        {
+         "name": "parameters_valid",
+         "ok": true,
+         "detail": "parameters match the action schema"
+        },
+        {
+         "name": "scope_restricted",
+         "ok": true,
+         "detail": "namespace=agentops-demo deployment=demo-service (fixed, not parameterisable)"
+        },
+        {
+         "name": "cluster_reachable",
+         "ok": true,
+         "detail": "deployment state read from Kubernetes"
+        },
+        {
+         "name": "pods_match_scope",
+         "ok": true,
+         "detail": "1 pod(s) match scope 'all'"
+        }
+       ],
+       "risk": "medium"
+      },
+      "action_type": "restart_pods",
+      "parameters": {
+       "scope": "all",
+       "_current": {
+        "revision": 7,
+        "version": "1.0.0",
+        "replicas": 1
+       },
+       "_targets": [
+        "demo-service-74d4c89669-hnmmc"
+       ]
+      }
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 49.44,
+     "created_at": "2026-12-05T10:06:13.154484Z"
+    }
+   ]
+  },
+  "/agent/executions/a2397b01-7f7e-4f2e-8d2b-d97b496b2150": {
+   "id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+   "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+   "mode": "deterministic",
+   "status": "completed",
+   "current_node": "propose",
+   "diagnosis": {
+    "incident_summary": "demo-service: HighErrorRate - 5xx error ratio 64.3%; p95 latency 0.01s; 85 ERROR log lines",
+    "observed_symptoms": [
+     "5xx error ratio 64.3%",
+     "p95 latency 0.01s",
+     "85 ERROR log lines"
+    ],
+    "evidence": [
+     {
+      "id": "E1",
+      "source": "alert",
+      "tool": "alertmanager_webhook",
+      "summary": "Alert HighErrorRate (high) fired at 2026-12-05T10:03:12.592000+00:00: More than 20% of demo-service API requests returned 5xx over the last minute (value 52.47%).",
+      "data": {
+       "labels": {
+        "alertname": "HighErrorRate",
+        "service": "demo-service",
+        "severity": "high"
+       },
+       "annotations": {
+        "description": "More than 20% of demo-service API requests returned 5xx over the last minute (value 52.47%).",
+        "summary": "HTTP 5xx error rate above 20%"
+       },
+       "starts_at": "2026-12-05T10:03:12.592000+00:00"
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E2",
+      "source": "prometheus",
+      "tool": "get_service_metrics",
+      "summary": "Prometheus (1m window): 5xx ratio 64.3%, p95 latency 0.01s, 4.5 req/s, unhealthy instances 0, up=1, versions ['2.0.0']",
+      "data": {
+       "window": "1m",
+       "source": "prometheus",
+       "request_rate_per_s": 4.522484074074074,
+       "error_rate_per_s": 2.9064,
+       "error_ratio": 0.6425530731268585,
+       "p95_latency_seconds": 0.009499999999999998,
+       "active_requests": 0,
+       "healthy_instances": 1,
+       "unhealthy_instances": 0,
+       "up": 1,
+       "memory_bytes": 57516032,
+       "cpu_cores": 0.03545454545454544,
+       "versions": [
+        "2.0.0"
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E3",
+      "source": "service_probe",
+      "tool": "get_service_health",
+      "summary": "Direct probe: /health=200, /ready=200",
+      "data": {
+       "service": "demo-service",
+       "probe": {
+        "health": {
+         "status_code": 200,
+         "status": "ok",
+         "version": "2.0.0"
+        },
+        "ready": {
+         "status_code": 200,
+         "status": "ready",
+         "version": "2.0.0"
+        }
+       },
+       "prometheus": {
+        "up": 1,
+        "healthy_instances": 1,
+        "unhealthy_instances": 0,
+        "versions": [
+         "2.0.0"
+        ]
+       },
+       "kubernetes": {
+        "pods_total": 1,
+        "pods_ready": 1
+       },
+       "healthy": true
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E4",
+      "source": "loki",
+      "tool": "get_recent_logs",
+      "summary": "Loki: 100 log lines in last 10m, levels {'ERROR': 85, 'INFO': 15}, 85 ERROR; top messages: 'Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)' x42; 'GET /api/orders/N -> N' x29; 'GET /api/orders -> N' x14; error log versions: ['2.0.0']",
+      "data": {
+       "level_counts": {
+        "ERROR": 85,
+        "INFO": 15
+       },
+       "top_error_messages": [
+        {
+         "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)",
+         "count": 42
+        },
+        {
+         "message": "GET /api/orders/N -> N",
+         "count": 29
+        },
+        {
+         "message": "GET /api/orders -> N",
+         "count": 14
+        }
+       ],
+       "sample": [
+        "{\"timestamp\": \"2026-12-05T10:03:18.484854+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bb82a37a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/44 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.1}",
+        "{\"timestamp\": \"2026-12-05T10:03:18.484126+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bb82a37a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\"",
+        "{\"timestamp\": \"2026-12-05T10:03:18.282540+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3b14e1c9\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/59 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.3}"
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E5",
+      "source": "kubernetes",
+      "tool": "get_kubernetes_pods",
+      "summary": "Kubernetes: 1/1 pods ready; restarts [0]; images ['docker.io/agentops/demo-service:1.0.0']",
+      "data": {
+       "pods": [
+        {
+         "name": "demo-service-84755c74d6-lktwf",
+         "phase": "Running",
+         "ready": true,
+         "restarts": 0,
+         "image": "docker.io/agentops/demo-service:1.0.0",
+         "version": "2.0.0",
+         "waiting_reason": null,
+         "node": "agentops-control-plane",
+         "started_at": "2026-12-05T10:02:19+00:00",
+         "deleting": false
+        }
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E6",
+      "source": "kubernetes",
+      "tool": "get_deployment_status",
+      "summary": "Deployment demo-service: revision 6 running 2.0.0 (1/1 ready)",
+      "data": {
+       "name": "demo-service",
+       "namespace": "agentops-demo",
+       "desired_replicas": 1,
+       "ready_replicas": 1,
+       "updated_replicas": 1,
+       "available_replicas": 1,
+       "image": "agentops/demo-service:2.0.0",
+       "version": "2.0.0",
+       "revision": 6,
+       "generation": 6,
+       "observed_generation": 6,
+       "strategy": "RollingUpdate",
+       "conditions": [
+        {
+         "type": "Available",
+         "status": "True",
+         "reason": "MinimumReplicasAvailable"
+        },
+        {
+         "type": "Progressing",
+         "status": "True",
+         "reason": "NewReplicaSetAvailable"
+        }
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E7",
+      "source": "kubernetes",
+      "tool": "get_deployment_history",
+      "summary": "Rollout history (newest first, * current): rev 6=2.0.0@2026-12-05T09:42:02*, rev 5=1.0.0@2026-12-05T09:39:11",
+      "data": {
+       "revisions": [
+        {
+         "revision": 6,
+         "image": "agentops/demo-service:2.0.0",
+         "version": "2.0.0",
+         "created_at": "2026-12-05T09:42:02+00:00",
+         "replicas": 1,
+         "ready_replicas": 1,
+         "change_cause": "simulated faulty release 2.0.0",
+         "is_current": true
+        },
+        {
+         "revision": 5,
+         "image": "agentops/demo-service:1.0.0",
+         "version": "1.0.0",
+         "created_at": "2026-12-05T09:39:11+00:00",
+         "replicas": 0,
+         "ready_replicas": 0,
+         "change_cause": "agentops rollback to revision 3",
+         "is_current": false
+        }
+       ]
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E8",
+      "source": "kubernetes",
+      "tool": "get_deployment_history",
+      "summary": "Revision 6 (2.0.0) was created 2026-12-05T09:42:02, before the first alert at 2026-12-05T10:03:12; previous revision 5 ran 1.0.0",
+      "data": {
+       "current": {
+        "revision": 6,
+        "image": "agentops/demo-service:2.0.0",
+        "version": "2.0.0",
+        "created_at": "2026-12-05T09:42:02+00:00",
+        "replicas": 1,
+        "ready_replicas": 1,
+        "change_cause": "simulated faulty release 2.0.0",
+        "is_current": true
+       },
+       "previous": {
+        "revision": 5,
+        "image": "agentops/demo-service:1.0.0",
+        "version": "1.0.0",
+        "created_at": "2026-12-05T09:39:11+00:00",
+        "replicas": 0,
+        "ready_replicas": 0,
+        "change_cause": "agentops rollback to revision 3",
+        "is_current": false
+       }
+      },
+      "confirmed": true
+     },
+     {
+      "id": "E9",
+      "source": "postgres",
+      "tool": "get_previous_incidents",
+      "summary": "0 earlier incident(s) for this service; resolved by: n/a",
+      "data": {
+       "incidents": []
+      },
+      "confirmed": true
+     }
+    ],
+    "root_cause": {
+     "description": "Regression introduced by release 2.0.0 (revision 6), rolled out shortly before the alert; errors logged: 'Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)'",
+     "confirmed": true,
+     "evidence_refs": [
+      "E2",
+      "E4",
+      "E8",
+      "E6",
+      "E1"
+     ]
+    },
+    "hypotheses": [],
+    "confidence": "high",
+    "recommended_action": {
+     "action_type": "rollback_deployment",
+     "parameters": {
+      "target_revision": 5
+     },
+     "rationale": "Roll back to revision 5 (1.0.0) which ran before the errors began. Evidence: E2, E4, E8."
+    },
+    "risk_assessment": {
+     "level": "high",
+     "factors": [
+      "rollback restarts pods and briefly reduces capacity",
+      "reverts 2.0.0 -> 1.0.0; features in 2.0.0 become unavailable"
+     ]
+    },
+    "verification_criteria": {
+     "max_error_ratio": 0.05,
+     "max_p95_latency_seconds": 0.5,
+     "require_all_pods_ready": true,
+     "expected_version": "1.0.0"
+    },
+    "data_gaps": [],
+    "analysis_mode": "deterministic",
+    "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis"
+   },
+   "error": null,
+   "fallback_reason": "no LLM_API_KEY configured; using deterministic rule-based analysis",
+   "started_at": "2026-12-05T10:03:18.900891Z",
+   "finished_at": "2026-12-05T10:03:19.468596Z",
+   "state": {
+    "completed_nodes": [
+     "inspect_alert",
+     "collect_metrics",
+     "collect_logs",
+     "collect_kubernetes",
+     "check_health",
+     "previous_incidents",
+     "analyze",
+     "propose"
+    ],
+    "tools_called": [
+     "get_service_metrics",
+     "get_recent_logs",
+     "get_kubernetes_pods",
+     "get_deployment_status",
+     "get_deployment_history",
+     "get_service_health",
+     "get_previous_incidents",
+     "propose_recovery_action"
+    ]
+   },
+   "tool_executions": [
+    {
+     "id": "1a7f0428-1e33-463b-a080-4666d7b698a4",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "get_service_metrics",
+     "input": {
+      "window": "1m"
+     },
+     "output": {
+      "window": "1m",
+      "source": "prometheus",
+      "request_rate_per_s": 4.522484074074074,
+      "error_rate_per_s": 2.9064,
+      "error_ratio": 0.6425530731268585,
+      "p95_latency_seconds": 0.009499999999999998,
+      "active_requests": 0,
+      "healthy_instances": 1,
+      "unhealthy_instances": 0,
+      "up": 1,
+      "memory_bytes": 57516032,
+      "cpu_cores": 0.03545454545454544,
+      "versions": [
+       "2.0.0"
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 173.41,
+     "created_at": "2026-12-05T10:03:19.097660Z"
+    },
+    {
+     "id": "3c3ea0df-3c31-4bf0-a4ae-ccfb5c1f9d0c",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "get_recent_logs",
+     "input": {
+      "minutes": 10,
+      "limit": 100
+     },
+     "output": {
+      "query": "{service=\"demo-service\"}",
+      "window_minutes": 10,
+      "count": 100,
+      "level_counts": {
+       "ERROR": 85,
+       "INFO": 15
+      },
+      "top_error_messages": [
+       {
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release N.N.N)",
+        "count": 42
+       },
+       {
+        "message": "GET /api/orders/N -> N",
+        "count": 29
+       },
+       {
+        "message": "GET /api/orders -> N",
+        "count": 14
+       }
+      ],
+      "entries": [
+       {
+        "ts_ns": "1796464998485199737",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:18.484854+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bb82a37a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/44 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.1}",
+        "timestamp": "2026-12-05T10:03:18.484854+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/44 -> 500",
+        "request_id": "synthetic-bb82a37a",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464998484842111",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:18.484126+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bb82a37a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:18.484126+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-bb82a37a",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464998282733073",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:18.282540+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3b14e1c9\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/59 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.3}",
+        "timestamp": "2026-12-05T10:03:18.282540+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/59 -> 500",
+        "request_id": "synthetic-3b14e1c9",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464998282583069",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:18.281703+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3b14e1c9\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:18.281703+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-3b14e1c9",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464998078709654",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:18.078351+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3f282f9a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/49 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.1}",
+        "timestamp": "2026-12-05T10:03:18.078351+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/49 -> 500",
+        "request_id": "synthetic-3f282f9a",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464998078450797",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:18.077570+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3f282f9a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:18.077570+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-3f282f9a",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464997875642798",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:17.875318+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-28ca7abf\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/48 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.7}",
+        "timestamp": "2026-12-05T10:03:17.875318+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/48 -> 500",
+        "request_id": "synthetic-28ca7abf",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464997875256859",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:17.874082+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-28ca7abf\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:17.874082+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-28ca7abf",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464997671897218",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:17.670858+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-fb5cb7ff\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/33 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.7}",
+        "timestamp": "2026-12-05T10:03:17.670858+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/33 -> 200",
+        "request_id": "synthetic-fb5cb7ff",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796464997468779964",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:17.468309+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-24570a56\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 1.1}",
+        "timestamp": "2026-12-05T10:03:17.468309+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders -> 200",
+        "request_id": "synthetic-24570a56",
+        "version": "2.0.0",
+        "path": "/api/orders",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796464997264941765",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:17.264033+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-0d4937d8\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/49 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.9}",
+        "timestamp": "2026-12-05T10:03:17.264033+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/49 -> 200",
+        "request_id": "synthetic-0d4937d8",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796464997060981423",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:17.060337+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-88e93c9f\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/27 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.7}",
+        "timestamp": "2026-12-05T10:03:17.060337+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/27 -> 200",
+        "request_id": "synthetic-88e93c9f",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796464996858016738",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.857618+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-65613c1a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/27 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 2.0}",
+        "timestamp": "2026-12-05T10:03:16.857618+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/27 -> 500",
+        "request_id": "synthetic-65613c1a",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464996857627823",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.856266+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-65613c1a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:16.856266+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-65613c1a",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464996653293308",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.652988+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-e8b76e0a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/25 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.1}",
+        "timestamp": "2026-12-05T10:03:16.652988+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/25 -> 500",
+        "request_id": "synthetic-e8b76e0a",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464996652668016",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.651905+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-e8b76e0a\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:16.651905+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-e8b76e0a",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464996449358910",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.449012+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3d301231\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders -> 500\", \"path\": \"/api/orders\", \"status\": 500, \"duration_ms\": 0.9}",
+        "timestamp": "2026-12-05T10:03:16.449012+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders -> 500",
+        "request_id": "synthetic-3d301231",
+        "version": "2.0.0",
+        "path": "/api/orders",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464996449012876",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.448287+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-3d301231\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:16.448287+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-3d301231",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464996247300406",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.246792+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-23c4a0f0\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders -> 500\", \"path\": \"/api/orders\", \"status\": 500, \"duration_ms\": 0.9}",
+        "timestamp": "2026-12-05T10:03:16.246792+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders -> 500",
+        "request_id": "synthetic-23c4a0f0",
+        "version": "2.0.0",
+        "path": "/api/orders",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464996246829085",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.246160+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-23c4a0f0\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:16.246160+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-23c4a0f0",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464996044439468",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:16.044043+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-93b74c33\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/4 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.4}",
+        "timestamp": "2026-12-05T10:03:16.044043+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/4 -> 200",
+        "request_id": "synthetic-93b74c33",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796464995841544254",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.841150+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-7f56a37e\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/42 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.7}",
+        "timestamp": "2026-12-05T10:03:15.841150+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/42 -> 200",
+        "request_id": "synthetic-7f56a37e",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796464995638805367",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.638535+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-62cf80b4\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders -> 500\", \"path\": \"/api/orders\", \"status\": 500, \"duration_ms\": 0.9}",
+        "timestamp": "2026-12-05T10:03:15.638535+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders -> 500",
+        "request_id": "synthetic-62cf80b4",
+        "version": "2.0.0",
+        "path": "/api/orders",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464995638614807",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.637924+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-62cf80b4\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:15.637924+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-62cf80b4",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464995435296514",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.434986+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-74191157\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/15 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.0}",
+        "timestamp": "2026-12-05T10:03:15.434986+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/15 -> 500",
+        "request_id": "synthetic-74191157",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464995435145804",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.434297+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-74191157\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:15.434297+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-74191157",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464995232449409",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.232003+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-aba60bce\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/41 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.3}",
+        "timestamp": "2026-12-05T10:03:15.232003+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/41 -> 500",
+        "request_id": "synthetic-aba60bce",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464995231881677",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.231121+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-aba60bce\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:15.231121+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-aba60bce",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464995028318740",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:15.027830+00:00\", \"service\": \"demo-service\", \"level\": \"INFO\", \"request_id\": \"synthetic-0c32d504\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/48 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 0.7}",
+        "timestamp": "2026-12-05T10:03:15.027830+00:00",
+        "level": "INFO",
+        "message": "GET /api/orders/48 -> 200",
+        "request_id": "synthetic-0c32d504",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 200
+       },
+       {
+        "ts_ns": "1796464994825946845",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.825690+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-e3e126a3\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/52 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.0}",
+        "timestamp": "2026-12-05T10:03:14.825690+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/52 -> 500",
+        "request_id": "synthetic-e3e126a3",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464994825822290",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.825054+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-e3e126a3\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:14.825054+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-e3e126a3",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464994622754477",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.622369+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bc967f25\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/23 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 0.9}",
+        "timestamp": "2026-12-05T10:03:14.622369+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/23 -> 500",
+        "request_id": "synthetic-bc967f25",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464994622441328",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.621703+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-bc967f25\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:14.621703+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-bc967f25",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464994419468107",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.419141+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-79f572ff\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/3 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.0}",
+        "timestamp": "2026-12-05T10:03:14.419141+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/3 -> 500",
+        "request_id": "synthetic-79f572ff",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464994419181936",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.418476+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-79f572ff\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:14.418476+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-79f572ff",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464994215901461",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.215479+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-b5c7d641\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/10 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 0.9}",
+        "timestamp": "2026-12-05T10:03:14.215479+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/10 -> 500",
+        "request_id": "synthetic-b5c7d641",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464994215754243",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.214891+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-b5c7d641\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:14.214891+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-b5c7d641",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464994012678342",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.012332+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-09a187eb\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/17 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.0}",
+        "timestamp": "2026-12-05T10:03:14.012332+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/17 -> 500",
+        "request_id": "synthetic-09a187eb",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       },
+       {
+        "ts_ns": "1796464994012368521",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:14.011623+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-09a187eb\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)\", \"error\": \"KeyError\", \"exception\": \"Traceback (most recent call last):\\n  File \\\"/srv/app/main.py\\\", line 186, in _apply_faults\\n    {}[\\\"discount_code\\\"]  # a genuine exception, so the traceback is real\\n    ~~^^^^^^^^^^^^^^^^^\\nKeyError: 'discount_code'\"}",
+        "timestamp": "2026-12-05T10:03:14.011623+00:00",
+        "level": "ERROR",
+        "message": "Unhandled KeyError 'discount_code' in order pricing (regression in release 2.0.0)",
+        "request_id": "synthetic-09a187eb",
+        "version": "2.0.0",
+        "exception": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 186, in _apply_faults\n    {}[\"discount_code\"]  # a genuine exception, so the traceback is real\n    ~~^^^^^^^^^^^^^^^^^\nKeyError: 'discount_code'"
+       },
+       {
+        "ts_ns": "1796464993810164098",
+        "raw": "{\"timestamp\": \"2026-12-05T10:03:13.809828+00:00\", \"service\": \"demo-service\", \"level\": \"ERROR\", \"request_id\": \"synthetic-622cab5e\", \"incident_id\": null, \"version\": \"2.0.0\", \"message\": \"GET /api/orders/53 -> 500\", \"path\": \"/api/orders/{order_id}\", \"status\": 500, \"duration_ms\": 1.0}",
+        "timestamp": "2026-12-05T10:03:13.809828+00:00",
+        "level": "ERROR",
+        "message": "GET /api/orders/53 -> 500",
+        "request_id": "synthetic-622cab5e",
+        "version": "2.0.0",
+        "path": "/api/orders/{order_id}",
+        "status": 500
+       }
+      ],
+      "entries_truncated": true
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 35.77,
+     "created_at": "2026-12-05T10:03:19.140704Z"
+    },
+    {
+     "id": "730a225a-5a25-48ff-9677-fb24bf14f437",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "get_kubernetes_pods",
+     "input": null,
+     "output": {
+      "pods": [
+       {
+        "name": "demo-service-84755c74d6-lktwf",
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0,
+        "image": "docker.io/agentops/demo-service:1.0.0",
+        "version": "2.0.0",
+        "waiting_reason": null,
+        "node": "agentops-control-plane",
+        "started_at": "2026-12-05T10:02:19+00:00",
+        "deleting": false
+       }
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 43.69,
+     "created_at": "2026-12-05T10:03:19.196077Z"
+    },
+    {
+     "id": "f8ee2fcb-36e2-4831-864d-3e3a0db3909e",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "get_deployment_status",
+     "input": null,
+     "output": {
+      "name": "demo-service",
+      "namespace": "agentops-demo",
+      "desired_replicas": 1,
+      "ready_replicas": 1,
+      "updated_replicas": 1,
+      "available_replicas": 1,
+      "image": "agentops/demo-service:2.0.0",
+      "version": "2.0.0",
+      "revision": 6,
+      "generation": 6,
+      "observed_generation": 6,
+      "strategy": "RollingUpdate",
+      "conditions": [
+       {
+        "type": "Available",
+        "status": "True",
+        "reason": "MinimumReplicasAvailable"
+       },
+       {
+        "type": "Progressing",
+        "status": "True",
+        "reason": "NewReplicaSetAvailable"
+       }
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 7.68,
+     "created_at": "2026-12-05T10:03:19.206190Z"
+    },
+    {
+     "id": "34c71abb-776b-41e7-a6bc-c3776b1d7fd7",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "get_deployment_history",
+     "input": null,
+     "output": {
+      "revisions": [
+       {
+        "revision": 6,
+        "image": "agentops/demo-service:2.0.0",
+        "version": "2.0.0",
+        "created_at": "2026-12-05T09:42:02+00:00",
+        "replicas": 1,
+        "ready_replicas": 1,
+        "change_cause": "simulated faulty release 2.0.0",
+        "is_current": true
+       },
+       {
+        "revision": 5,
+        "image": "agentops/demo-service:1.0.0",
+        "version": "1.0.0",
+        "created_at": "2026-12-05T09:39:11+00:00",
+        "replicas": 0,
+        "ready_replicas": 0,
+        "change_cause": "agentops rollback to revision 3",
+        "is_current": false
+       }
+      ]
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 17.22,
+     "created_at": "2026-12-05T10:03:19.225516Z"
+    },
+    {
+     "id": "236b31bb-3eb2-4b8d-aba7-0fd263822d7e",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "get_service_health",
+     "input": null,
+     "output": {
+      "service": "demo-service",
+      "probe": {
+       "health": {
+        "status_code": 200,
+        "status": "ok",
+        "version": "2.0.0"
+       },
+       "ready": {
+        "status_code": 200,
+        "status": "ready",
+        "version": "2.0.0"
+       }
+      },
+      "prometheus": {
+       "up": 1,
+       "healthy_instances": 1,
+       "unhealthy_instances": 0,
+       "versions": [
+        "2.0.0"
+       ]
+      },
+      "kubernetes": {
+       "pods_total": 1,
+       "pods_ready": 1
+      },
+      "healthy": true
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 168.54,
+     "created_at": "2026-12-05T10:03:19.400800Z"
+    },
+    {
+     "id": "5e199a23-0c1d-43f2-9ac9-892bfcf76630",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "get_previous_incidents",
+     "input": null,
+     "output": {
+      "incidents": []
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 3.89,
+     "created_at": "2026-12-05T10:03:19.410083Z"
+    },
+    {
+     "id": "ea416f95-5a8f-443b-a83d-e0fdf1eb8728",
+     "execution_id": "a2397b01-7f7e-4f2e-8d2b-d97b496b2150",
+     "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+     "tool_name": "propose_recovery_action",
+     "input": {
+      "action_type": "rollback_deployment",
+      "parameters": {
+       "target_revision": 5
+      },
+      "rationale": "Roll back to revision 5 (1.0.0) which ran before the errors began. Evidence: E2, E4, E8.",
+      "verification_criteria": {
+       "max_error_ratio": 0.05,
+       "max_p95_latency_seconds": 0.5,
+       "require_all_pods_ready": true,
+       "expected_version": "1.0.0"
+      }
+     },
+     "output": {
+      "proposal_id": "613d3e35-9233-4470-a533-a86ff5c92a45",
+      "status": "pending_approval",
+      "risk": "high",
+      "requires_approval": true,
+      "validation": {
+       "ok": true,
+       "params": {
+        "target_revision": 5,
+        "_current": {
+         "revision": 6,
+         "version": "2.0.0",
+         "replicas": 1
+        },
+        "target_version": "1.0.0",
+        "target_image": "agentops/demo-service:1.0.0"
+       },
+       "checks": [
+        {
+         "name": "action_permitted",
+         "ok": true,
+         "detail": "'rollback_deployment' is in the allow-list"
+        },
+        {
+         "name": "parameters_valid",
+         "ok": true,
+         "detail": "parameters match the action schema"
+        },
+        {
+         "name": "scope_restricted",
+         "ok": true,
+         "detail": "namespace=agentops-demo deployment=demo-service (fixed, not parameterisable)"
+        },
+        {
+         "name": "cluster_reachable",
+         "ok": true,
+         "detail": "deployment state read from Kubernetes"
+        },
+        {
+         "name": "target_exists",
+         "ok": true,
+         "detail": "target revision/version found in rollout history"
+        },
+        {
+         "name": "target_differs_from_current",
+         "ok": true,
+         "detail": "current revision=6, target=5"
+        },
+        {
+         "name": "target_version_known",
+         "ok": true,
+         "detail": "target image agentops/demo-service:1.0.0"
+        }
+       ],
+       "risk": "high"
+      },
+      "action_type": "rollback_deployment",
+      "parameters": {
+       "target_revision": 5,
+       "_current": {
+        "revision": 6,
+        "version": "2.0.0",
+        "replicas": 1
+       },
+       "target_version": "1.0.0",
+       "target_image": "agentops/demo-service:1.0.0"
+      }
+     },
+     "status": "ok",
+     "error": null,
+     "duration_ms": 38.41,
+     "created_at": "2026-12-05T10:03:19.463644Z"
+    }
+   ]
+  },
+  "/deployments/history": {
+   "namespace": "agentops-demo",
+   "revisions": [
+    {
+     "revision": 7,
+     "image": "agentops/demo-service:1.0.0",
+     "version": "1.0.0",
+     "created_at": "2026-12-05T09:39:11+00:00",
+     "replicas": 1,
+     "ready_replicas": 1,
+     "change_cause": "agentops rollback to revision 5",
+     "is_current": true
+    },
+    {
+     "revision": 6,
+     "image": "agentops/demo-service:2.0.0",
+     "version": "2.0.0",
+     "created_at": "2026-12-05T09:42:02+00:00",
+     "replicas": 0,
+     "ready_replicas": 0,
+     "change_cause": "simulated faulty release 2.0.0",
+     "is_current": false
+    }
+   ]
+  },
+  "/deployments/snapshots": [
+   {
+    "id": "35193dda-5744-4fc7-a4e5-790caaec389d",
+    "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+    "reason": "post_recovery",
+    "version": "1.0.0",
+    "revision": 7,
+    "image": "agentops/demo-service:1.0.0",
+    "desired_replicas": 1,
+    "ready_replicas": 1,
+    "captured_at": "2026-12-05T10:03:27.537771Z"
+   },
+   {
+    "id": "f994b0d8-e437-4b53-8546-75496c7c5e72",
+    "incident_id": "a52a3ced-4f0f-4ef2-8dfb-fd7364a3130e",
+    "reason": "pre_recovery",
+    "version": "2.0.0",
+    "revision": 6,
+    "image": "agentops/demo-service:2.0.0",
+    "desired_replicas": 1,
+    "ready_replicas": 1,
+    "captured_at": "2026-12-05T10:03:21.313341Z"
+   }
+  ],
+  "/service/health": {
+   "service": "demo-service",
+   "probe": {
+    "health": {
+     "status_code": 200,
+     "status": "ok",
+     "version": "1.0.0"
+    },
+    "ready": {
+     "status_code": 200,
+     "status": "ready",
+     "version": "1.0.0"
+    }
+   },
+   "prometheus": {
+    "up": 1,
+    "healthy_instances": 1,
+    "unhealthy_instances": 0,
+    "versions": [
+     "1.0.0"
+    ]
+   },
+   "kubernetes": {
+    "pods_total": 1,
+    "pods_ready": 1
+   },
+   "healthy": true
+  },
+  "/service/metrics": {
+   "window": "1m",
+   "source": "prometheus",
+   "request_rate_per_s": 0.45454545454545453,
+   "error_rate_per_s": 0,
+   "error_ratio": 0,
+   "p95_latency_seconds": 2.425,
+   "active_requests": 1,
+   "healthy_instances": 1,
+   "unhealthy_instances": 0,
+   "up": 1,
+   "memory_bytes": 57110528,
+   "cpu_cores": 0.0052727272727272735,
+   "versions": [
+    "1.0.0"
+   ]
+  },
+  "/kubernetes/pods": {
+   "namespace": "agentops-demo",
+   "pods": [
+    {
+     "name": "demo-service-74d4c89669-hnmmc",
+     "phase": "Running",
+     "ready": true,
+     "restarts": 0,
+     "image": "docker.io/agentops/demo-service:1.0.0",
+     "version": "1.0.0",
+     "waiting_reason": null,
+     "node": "agentops-control-plane",
+     "started_at": "2026-12-05T10:03:21+00:00",
+     "deleting": false
+    }
+   ]
+  },
+  "/logs": {
+   "query": "{service=\"demo-service\"}",
+   "window_minutes": 10,
+   "count": 40,
+   "level_counts": {
+    "WARNING": 40
+   },
+   "top_error_messages": [
+    {
+     "message": "GET /api/orders/N -> N",
+     "count": 33
+    },
+    {
+     "message": "GET /api/orders -> N",
+     "count": 7
+    }
+   ],
+   "entries": [
+    {
+     "ts_ns": "1796465208017634651",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:48.017159+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-3823afc6\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/44 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 1999.9}",
+     "timestamp": "2026-12-05T10:06:48.017159+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/44 -> 200",
+     "request_id": "synthetic-3823afc6",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465205814491943",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:45.814019+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-13a0a939\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/56 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2000.2}",
+     "timestamp": "2026-12-05T10:06:45.814019+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/56 -> 404",
+     "request_id": "synthetic-13a0a939",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465203612738016",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:43.612054+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-1818388a\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/17 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.6}",
+     "timestamp": "2026-12-05T10:06:43.612054+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/17 -> 200",
+     "request_id": "synthetic-1818388a",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465201408450963",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:41.407973+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-5763cc38\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/59 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.0}",
+     "timestamp": "2026-12-05T10:06:41.407973+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/59 -> 404",
+     "request_id": "synthetic-5763cc38",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465199206072882",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:39.205660+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-7bf6528f\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/46 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+     "timestamp": "2026-12-05T10:06:39.205660+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/46 -> 200",
+     "request_id": "synthetic-7bf6528f",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465197004070610",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:37.003700+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-d1507bd4\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2001.2}",
+     "timestamp": "2026-12-05T10:06:37.003700+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders -> 200",
+     "request_id": "synthetic-d1507bd4",
+     "version": "1.0.0",
+     "path": "/api/orders",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465194801658086",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:34.801176+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-7835f50e\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/45 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.2}",
+     "timestamp": "2026-12-05T10:06:34.801176+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/45 -> 200",
+     "request_id": "synthetic-7835f50e",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465192598911790",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:32.598382+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-b69c5fa9\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/3 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+     "timestamp": "2026-12-05T10:06:32.598382+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/3 -> 200",
+     "request_id": "synthetic-b69c5fa9",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465190396780123",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:30.396346+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-860288f8\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/44 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.9}",
+     "timestamp": "2026-12-05T10:06:30.396346+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/44 -> 200",
+     "request_id": "synthetic-860288f8",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465188194094741",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:28.193683+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-134ddda5\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2001.3}",
+     "timestamp": "2026-12-05T10:06:28.193683+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders -> 200",
+     "request_id": "synthetic-134ddda5",
+     "version": "1.0.0",
+     "path": "/api/orders",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465185990928131",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:25.990504+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-6b4fdc87\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/29 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.0}",
+     "timestamp": "2026-12-05T10:06:25.990504+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/29 -> 200",
+     "request_id": "synthetic-6b4fdc87",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465183787766079",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:23.787205+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e6a0a2cd\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/45 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 1999.9}",
+     "timestamp": "2026-12-05T10:06:23.787205+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/45 -> 200",
+     "request_id": "synthetic-e6a0a2cd",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465181585655455",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:21.585201+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-faa3e003\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/21 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.9}",
+     "timestamp": "2026-12-05T10:06:21.585201+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/21 -> 200",
+     "request_id": "synthetic-faa3e003",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465179383022170",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:19.382589+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-db2ca63f\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2000.7}",
+     "timestamp": "2026-12-05T10:06:19.382589+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders -> 200",
+     "request_id": "synthetic-db2ca63f",
+     "version": "1.0.0",
+     "path": "/api/orders",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465177180861837",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:17.179720+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-582e38b0\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2000.6}",
+     "timestamp": "2026-12-05T10:06:17.179720+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders -> 200",
+     "request_id": "synthetic-582e38b0",
+     "version": "1.0.0",
+     "path": "/api/orders",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465174977722551",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:14.977231+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-91166502\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/58 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.6}",
+     "timestamp": "2026-12-05T10:06:14.977231+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/58 -> 404",
+     "request_id": "synthetic-91166502",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465172773848650",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:12.773407+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-68d13f7d\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/58 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.2}",
+     "timestamp": "2026-12-05T10:06:12.773407+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/58 -> 404",
+     "request_id": "synthetic-68d13f7d",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465170570889618",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:10.570501+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-2baaf59f\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/32 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+     "timestamp": "2026-12-05T10:06:10.570501+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/32 -> 200",
+     "request_id": "synthetic-2baaf59f",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465168368180222",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:08.367647+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e3a154eb\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2000.8}",
+     "timestamp": "2026-12-05T10:06:08.367647+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders -> 200",
+     "request_id": "synthetic-e3a154eb",
+     "version": "1.0.0",
+     "path": "/api/orders",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465166165984568",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:06.165568+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-4e47cc6c\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2000.9}",
+     "timestamp": "2026-12-05T10:06:06.165568+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders -> 200",
+     "request_id": "synthetic-4e47cc6c",
+     "version": "1.0.0",
+     "path": "/api/orders",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465163962517827",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:03.962129+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e7a91846\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/23 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.3}",
+     "timestamp": "2026-12-05T10:06:03.962129+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/23 -> 200",
+     "request_id": "synthetic-e7a91846",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465161759294403",
+     "raw": "{\"timestamp\": \"2026-12-05T10:06:01.758850+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-c32e382c\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/7 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+     "timestamp": "2026-12-05T10:06:01.758850+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/7 -> 200",
+     "request_id": "synthetic-c32e382c",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465159557110060",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:59.556674+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-3d7fc7d4\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/31 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.4}",
+     "timestamp": "2026-12-05T10:05:59.556674+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/31 -> 200",
+     "request_id": "synthetic-3d7fc7d4",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465157353649829",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:57.353151+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-57954eab\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/30 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+     "timestamp": "2026-12-05T10:05:57.353151+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/30 -> 200",
+     "request_id": "synthetic-57954eab",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465155149815524",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:55.149247+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-90b9c534\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/16 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.9}",
+     "timestamp": "2026-12-05T10:05:55.149247+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/16 -> 200",
+     "request_id": "synthetic-90b9c534",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465152945978651",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:52.945582+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-52632a33\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/42 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.6}",
+     "timestamp": "2026-12-05T10:05:52.945582+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/42 -> 200",
+     "request_id": "synthetic-52632a33",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465150743616705",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:50.743258+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-cd1a3244\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/56 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2000.8}",
+     "timestamp": "2026-12-05T10:05:50.743258+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/56 -> 404",
+     "request_id": "synthetic-cd1a3244",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465148541369283",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:48.540796+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-d7ba11ec\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/44 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.9}",
+     "timestamp": "2026-12-05T10:05:48.540796+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/44 -> 200",
+     "request_id": "synthetic-d7ba11ec",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465146338024596",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:46.337608+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e82e786a\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/16 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.2}",
+     "timestamp": "2026-12-05T10:05:46.337608+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/16 -> 200",
+     "request_id": "synthetic-e82e786a",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465144135112396",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:44.134084+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-8c54b8f6\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/60 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.6}",
+     "timestamp": "2026-12-05T10:05:44.134084+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/60 -> 404",
+     "request_id": "synthetic-8c54b8f6",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465141930726204",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:41.930180+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-fd3779a8\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/38 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.1}",
+     "timestamp": "2026-12-05T10:05:41.930180+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/38 -> 200",
+     "request_id": "synthetic-fd3779a8",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465139728781095",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:39.728215+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-951f257d\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/38 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.4}",
+     "timestamp": "2026-12-05T10:05:39.728215+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/38 -> 200",
+     "request_id": "synthetic-951f257d",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465137526275344",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:37.525808+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-179bf599\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/60 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.4}",
+     "timestamp": "2026-12-05T10:05:37.525808+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/60 -> 404",
+     "request_id": "synthetic-179bf599",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465135322415056",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:35.321781+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-e44e7965\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/1 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.8}",
+     "timestamp": "2026-12-05T10:05:35.321781+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/1 -> 200",
+     "request_id": "synthetic-e44e7965",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465133119504370",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:33.118919+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-ce49de08\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/54 -> 404\", \"path\": \"/api/orders/{order_id}\", \"status\": 404, \"duration_ms\": 2001.0}",
+     "timestamp": "2026-12-05T10:05:33.118919+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/54 -> 404",
+     "request_id": "synthetic-ce49de08",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 404
+    },
+    {
+     "ts_ns": "1796465130915766580",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:30.915208+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-6211d67e\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders -> 200\", \"path\": \"/api/orders\", \"status\": 200, \"duration_ms\": 2001.2}",
+     "timestamp": "2026-12-05T10:05:30.915208+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders -> 200",
+     "request_id": "synthetic-6211d67e",
+     "version": "1.0.0",
+     "path": "/api/orders",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465128712419288",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:28.711849+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-ddc2d4f7\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/31 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.4}",
+     "timestamp": "2026-12-05T10:05:28.711849+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/31 -> 200",
+     "request_id": "synthetic-ddc2d4f7",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465126509090115",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:26.508555+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-da52108b\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/3 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2000.3}",
+     "timestamp": "2026-12-05T10:05:26.508555+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/3 -> 200",
+     "request_id": "synthetic-da52108b",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465124306003534",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:24.305630+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-a9d3a848\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/46 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.0}",
+     "timestamp": "2026-12-05T10:05:24.305630+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/46 -> 200",
+     "request_id": "synthetic-a9d3a848",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    },
+    {
+     "ts_ns": "1796465122104608758",
+     "raw": "{\"timestamp\": \"2026-12-05T10:05:22.103807+00:00\", \"service\": \"demo-service\", \"level\": \"WARNING\", \"request_id\": \"synthetic-25278ef1\", \"incident_id\": null, \"version\": \"1.0.0\", \"message\": \"GET /api/orders/42 -> 200\", \"path\": \"/api/orders/{order_id}\", \"status\": 200, \"duration_ms\": 2001.5}",
+     "timestamp": "2026-12-05T10:05:22.103807+00:00",
+     "level": "WARNING",
+     "message": "GET /api/orders/42 -> 200",
+     "request_id": "synthetic-25278ef1",
+     "version": "1.0.0",
+     "path": "/api/orders/{order_id}",
+     "status": 200
+    }
+   ]
+  }
+ }
+}

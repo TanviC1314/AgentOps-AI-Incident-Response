@@ -232,7 +232,7 @@ def deterministic_analysis(sig: Signals, ids: dict[str, str], incident: Incident
     # 3. Latency / errors / downtime without a recent deploy (or no rollback target)
     if high_lat or high_err or down:
         what = "elevated 5xx error rate" if high_err else "high latency" if high_lat else "service unavailable"
-        deploy_note = "no recent deployment change correlates with the incident" if not sig.recent_deploy else "no previous revision is available to roll back to"
+        deploy_note = "no recent deployment change correlates with the incident" if not sig.recent_deploy else "no safe rollback target was identified"
         return LLMAnalysis(
             incident_summary=summary, observed_symptoms=symptoms,
             root_cause=RootCause(description=f"{what.capitalize()} on the running instance(s); cause not determined ({deploy_note})",

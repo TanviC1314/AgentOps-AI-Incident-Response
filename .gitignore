@@ -40,3 +40,6 @@ data/
 *.log
 
 .kube/
+# Build flag only, no secrets.
+!frontend/.env.demo
+frontend/dist-demo/
