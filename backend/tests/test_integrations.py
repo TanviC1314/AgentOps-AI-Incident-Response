@@ -1,7 +1,9 @@
+import time
+
 import pytest
 
 from app.integrations.http import IntegrationError
-from app.integrations.kubernetes import UnavailableCluster, version_from_image
+from app.integrations.kubernetes import KubernetesCluster, UnavailableCluster, version_from_image
 from app.integrations.prometheus import error_ratio_query
 from app.integrations.registry import set_clients
 from tests.fakes import ERROR_LOGS, FakeCluster, FakeDemo, classify, loki_transport, make_clients, prom_transport
@@ -131,3 +133,21 @@ def test_failed_deployment_requires_kubernetes(client):
     set_clients(make_clients(cluster=cluster))
     assert client.post("/api/v1/simulations/failed_deployment").status_code == 202
     assert cluster.calls[0][0] == "apply_release" and cluster.calls[0][1].endswith(":2.0.0")
+
+
+def test_each_simulated_release_is_a_new_revision():
+    """Found on the real stack: re-releasing 2.0.0 reused the old ReplicaSet, so no recent deploy was detected."""
+    from types import SimpleNamespace as NS
+
+    patches = []
+    cluster = object.__new__(KubernetesCluster)
+    cluster.deployment, cluster.namespace = "demo-service", "agentops-demo"
+    cluster.apps = NS(patch_namespaced_deployment=lambda name, ns, body: patches.append(body))
+    cluster._dep = lambda: NS(spec=NS(template=NS(spec=NS(containers=[NS(name="demo-service", env=[])]))))
+    cluster._wrap = lambda fn, *args: fn(*args)
+    cluster.get_deployment = lambda: {}
+    for _ in range(2):
+        time.sleep(0.02)
+        cluster.apply_release("agentops/demo-service:2.0.0", {"BAD_RELEASE": "true"}, "bad")
+    stamps = [p["spec"]["template"]["metadata"]["annotations"]["agentops/released-at"] for p in patches]
+    assert stamps[0] != stamps[1]

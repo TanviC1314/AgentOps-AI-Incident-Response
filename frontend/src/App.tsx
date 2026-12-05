@@ -7,6 +7,7 @@ import IncidentDetail from "./pages/IncidentDetail";
 import Incidents from "./pages/Incidents";
 import InvestigationDetail, { Investigations } from "./pages/Investigations";
 import Overview from "./pages/Overview";
+import PublicIncidents from "./pages/PublicIncidents";
 import ServiceHealth from "./pages/ServiceHealth";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="service-health" element={<ServiceHealth />} />
         <Route path="deployments" element={<DeploymentHistory />} />
         <Route path="audit" element={<AuditLogs />} />
+        <Route path="public-incidents" element={<PublicIncidents />} />
         <Route path="*" element={<div className="text-slate-400">Page not found</div>} />
       </Route>
     </Routes>

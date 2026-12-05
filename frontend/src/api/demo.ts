@@ -13,7 +13,7 @@ export function demoAdapter(load: () => Promise<Recording>): AxiosAdapter {
       throw new AxiosError(message, "ERR_BAD_REQUEST", config, null, reply(status, { error: { message } }));
     };
     if ((config.method ?? "get").toLowerCase() !== "get") {
-      fail(403, "This public demo is a read-only recording. Run the project locally to trigger faults and approve actions.");
+      fail(403, "Actions are disabled on this hosted view.");
     }
     const recorded = (await load()).responses[config.url ?? ""];
     if (recorded === undefined) fail(404, "Not part of the recorded demo");

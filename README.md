@@ -8,13 +8,14 @@ validated actions, **verifies** the result against explicit criteria, and record
 It is not a chatbot. The LLM never supplies operational facts and never changes workflow state.
 
 **[Open the live demo](https://tanvic1314.github.io/AgentOps-AI-Incident-Response/)** (read-only: the real dashboard replaying data
-recorded from a real run; nothing to install).
+recorded from a real run; nothing to install). To run it live, follow **[docs/DEMO.md](docs/DEMO.md)**.
+The *Public Incidents* page adds real outages from the GitHub, npm and Docker status pages, kept separate from AgentOps' own incidents.
 
 ![Incident detail: a faulty release detected, investigated, approved, rolled back and verified](docs/screenshots/incident.png)
 
 > **Status: Phase 1 works end to end.** On 2026-12-05 the full Docker Compose + kind stack ran the whole workflow: faulty
 > release, Prometheus alert, Alertmanager webhook, investigation, human approval, Kubernetes rollback, verification.
-> Backend (71), demo service (7), frontend (16) and the real-stack end-to-end test pass. See
+> Backend (71), demo service (7), frontend (18) and the real-stack end-to-end test pass. See
 > [what has and has not been verified](#what-has-and-has-not-been-verified) and [known limitations](#known-limitations).
 
 ## Problem statement
@@ -245,7 +246,7 @@ OpenTelemetry spans around investigations, tools and recoveries, and the Grafana
 ```powershell
 cd backend;      .\.venv\Scripts\python -m pytest            # 71 tests
 cd demo-service; ..\backend\.venv\Scripts\python -m pytest tests   # 7 tests
-cd frontend;     npm test                                    # 16 tests
+cd frontend;     npm test                                    # 18 tests
 ```
 
 Backend tests (71) cover the full webhook → DB → state machine → LangGraph agent → validation → recovery → verification

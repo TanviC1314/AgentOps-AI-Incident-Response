@@ -1,9 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { IS_DEMO } from "../api/client";
 
 const NAV = [
   ["/", "Overview"], ["/incidents", "Incidents"], ["/investigations", "Agent Investigations"], ["/approvals", "Recovery Approvals"],
-  ["/service-health", "Service Health"], ["/deployments", "Deployment History"], ["/audit", "Audit Logs"],
+  ["/service-health", "Service Health"], ["/deployments", "Deployment History"], ["/audit", "Audit Logs"], ["/public-incidents", "Public Incidents"],
 ] as const;
 
 export default function Layout() {
@@ -20,15 +19,7 @@ export default function Layout() {
           ))}
         </nav>
       </aside>
-      <main className="flex-1 p-4 md:p-6"><div className="mx-auto max-w-6xl">
-          {IS_DEMO && (
-            <div role="note" className="mb-4 rounded border border-amber-700 bg-amber-950 px-3 py-2 text-sm text-amber-200">
-              Read-only demo: data recorded from a real run on a local Docker + kind stack. Buttons that change things are disabled here.{" "}
-              <a className="underline" href="https://github.com/TanviC1314/AgentOps-AI-Incident-Response">Source and run instructions</a>
-            </div>
-          )}
-          <Outlet />
-        </div></main>
+      <main className="flex-1 p-4 md:p-6"><div className="mx-auto max-w-6xl"><Outlet /></div></main>
     </div>
   );
 }

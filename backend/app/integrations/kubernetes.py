@@ -15,6 +15,7 @@ from app.integrations.http import IntegrationError
 logger = logging.getLogger(__name__)
 REVISION_ANN = "deployment.kubernetes.io/revision"
 CHANGE_CAUSE_ANN = "kubernetes.io/change-cause"
+RELEASED_AT_ANN = "agentops/released-at"
 
 
 class ClusterClient(Protocol):
@@ -182,7 +183,10 @@ class KubernetesCluster:
         env_list = [{"name": e.name, "value": e.value} for e in existing.values() if e.name not in env and e.value is not None]
         env_list += [{"name": k, "value": v} for k, v in env.items()]
         body = {"metadata": {"annotations": {CHANGE_CAUSE_ANN: change_cause}},
-                "spec": {"template": {"spec": {"containers": [{"name": container.name, "image": image, "env": env_list}]}}}}
+                "spec": {"template": {
+                    # Without this, re-releasing an earlier template reuses its old ReplicaSet and looks like an old deploy.
+                    "metadata": {"annotations": {RELEASED_AT_ANN: datetime.now(timezone.utc).isoformat()}},
+                    "spec": {"containers": [{"name": container.name, "image": image, "env": env_list}]}}}}
         self._wrap(self.apps.patch_namespaced_deployment, self.deployment, self.namespace, body)
         return self.get_deployment()
 
