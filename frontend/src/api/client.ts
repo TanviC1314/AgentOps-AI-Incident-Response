@@ -22,4 +22,4 @@ export function errorMessage(err: unknown): string {
 }
 
 export const get = async <T,>(url: string, params?: Record<string, unknown>): Promise<T> => (await api.get<T>(url, { params })).data;
-export const post = async <T,>(url: string, body?: unknown): Promise<T> => (await api.post<T>(url, body)).data;
+export const post = async <T,>(url: string, body?: unknown, timeout?: number): Promise<T> => (await api.post<T>(url, body, timeout ? { timeout } : undefined)).data;

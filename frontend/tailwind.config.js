@@ -3,7 +3,12 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      colors: { ink: { 900: "#0b1220", 800: "#111a2e", 700: "#1a2540", 600: "#26345a" } },
+      colors: {
+        // Sidebar and chrome. Content surfaces use the default slate scale.
+        navy: { 950: "#0b1424", 900: "#0f1b2d", 800: "#16263d", 700: "#1f3350" },
+      },
+      fontFamily: { sans: ["Inter", "Segoe UI", "system-ui", "-apple-system", "Roboto", "Helvetica Neue", "Arial", "sans-serif"] },
+      fontSize: { "2xs": ["11px", "14px"] },
     },
   },
   plugins: [],

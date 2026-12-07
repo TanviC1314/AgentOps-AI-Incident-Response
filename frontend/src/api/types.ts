@@ -57,3 +57,31 @@ export interface Overview {
 export interface Pod { name: string; phase: string; ready: boolean; restarts: number; image: string; version: string | null; waiting_reason: string | null }
 export interface Revision { revision: number; image: string; version: string | null; created_at: string; replicas: number; ready_replicas: number; change_cause: string | null; is_current: boolean }
 export interface Snapshot { id: string; incident_id: string | null; reason: string; version: string | null; revision: number | null; image: string | null; desired_replicas: number | null; ready_replicas: number | null; captured_at: string }
+
+export interface Website {
+  name: string; title: string; description: string; url: string; status: "healthy" | "degraded" | "unreachable";
+  health: { healthy: boolean; probe: Record<string, { status_code: number | null }>; kubernetes: Record<string, any>; prometheus: Record<string, any> };
+  metrics: {
+    error?: { message: string }; error_ratio?: number | null; p95_latency_seconds?: number | null; request_rate_per_s?: number | null;
+    db_timeouts_per_s?: number | null; healthy_instances?: number | null; versions?: string[];
+  };
+  scenarios?: { id: string; label: string; description: string }[];
+  active_incident: Incident | null; recent_incidents: Incident[];
+}
+export interface WebsiteDetail extends Website {
+  investigation: {
+    execution_id: string; incident_id: string; mode: string; summary: string; root_cause: string; confidence: string; recommended_action: string;
+    evidence: { id: string; source: string; summary: string }[];
+  } | null;
+  recovery: { incident_id: string; action_type: string; status: string; verification: RecoveryAction["verification"]; error: string | null } | null;
+  pending_proposal_id: string | null;
+}
+
+export interface SystemSettings {
+  environment: string;
+  safety: { actions_allowed: string[]; approval_required_for_risk: string[]; min_replicas: number; max_replicas: number; namespace: string; kubernetes_enabled: boolean };
+  verification: { max_error_rate: number; max_p95_latency_seconds: number; required_consecutive_passes: number; timeout_seconds: number };
+  agent: { mode: string; provider: string | null; model: string | null };
+  simulation_enabled: boolean;
+  monitored_services: { name: string; kind: string; title?: string }[];
+}

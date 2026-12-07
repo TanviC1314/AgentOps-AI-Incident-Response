@@ -7,6 +7,7 @@ import Approvals from "../pages/Approvals";
 import IncidentDetail from "../pages/IncidentDetail";
 import Incidents from "../pages/Incidents";
 import Overview from "../pages/Overview";
+import Settings from "../pages/Settings";
 import { action, detail, incident, proposal } from "./fixtures";
 
 vi.mock("../api/client", async () => {
@@ -55,7 +56,27 @@ describe("Incidents page", () => {
   });
 });
 
+describe("Incidents filters", () => {
+  it("filters by service, including from the URL used by the website pages", async () => {
+    get.mockResolvedValue(page([incident({ service: "shopflow" })]));
+    renderAt("/incidents?service=shopflow", <Incidents />, "/incidents");
+    await waitFor(() => expect(get).toHaveBeenCalledWith("/incidents", expect.objectContaining({ service: "shopflow" })));
+    expect(await screen.findByLabelText("Service filter")).toHaveValue("shopflow");
+    await userEvent.selectOptions(screen.getByLabelText("Service filter"), "payflow");
+    await waitFor(() => expect(get).toHaveBeenLastCalledWith("/incidents", expect.objectContaining({ service: "payflow", page: 1 })));
+  });
+});
+
 describe("Incident detail workflow", () => {
+  it("shows where the incident is in its lifecycle", async () => {
+    get.mockImplementation(async (url: string) => (url.startsWith("/incidents/") ? detail() : page([])));
+    renderAt("/incidents/inc-1111-aaaa", <IncidentDetail />, "/incidents/:id");
+    const steps = await screen.findByLabelText("Incident lifecycle");
+    expect(within(steps).getByText("Investigated").closest("li")).toHaveAttribute("data-state", "done");
+    expect(within(steps).getByText("Approved").closest("li")).toHaveAttribute("data-state", "current");
+    expect(within(steps).getByText("Verified").closest("li")).toHaveAttribute("data-state", "todo");
+  });
+
   function mockDetail(proposals = [proposal()], actions = [action()]) {
     get.mockImplementation(async (url: string) => {
       if (url.startsWith("/incidents/")) return detail();
@@ -113,8 +134,9 @@ describe("Approvals page", () => {
   it("shows pending proposals and the empty state", async () => {
     get.mockImplementation(async (_u: string, params?: any) => (params?.status === "pending_approval" ? page([proposal()]) : page([proposal({ id: "p2", status: "executed" })])));
     renderAt("/approvals", <Approvals />);
-    expect(await screen.findAllByTestId("proposal-card")).toHaveLength(2);
-    expect(screen.getAllByText("rollback_deployment").length).toBeGreaterThan(0);
+    expect(await screen.findAllByTestId("proposal-card")).toHaveLength(1);
+    expect(await screen.findByText("executed")).toBeInTheDocument();
+    expect(screen.getAllByText("rollback_deployment").length).toBeGreaterThan(1);
   });
 
   it("shows an empty state when nothing is pending", async () => {
@@ -131,16 +153,34 @@ describe("Overview page", () => {
     tool_calls_total: 30, tool_failure_rate: 0.1, agent_runs_total: 4, recent_executions: [], ...over,
   });
 
+  const route = (stats: object, items: object[] = []) => async (url: string) => {
+    if (url === "/stats/overview") return stats;
+    if (url === "/websites") return { websites: [] };
+    if (url === "/audit-logs") return page([]);
+    if (url === "/system/settings") return { monitored_services: [{ name: "demo-service", kind: "api" }, { name: "shopflow", kind: "website" }] };
+    return page(items);
+  };
+
   it("renders statistics returned by the backend (nothing hardcoded)", async () => {
-    get.mockImplementation(async (url: string) => (url === "/stats/overview" ? overview() : page([incident({ status: "open" })])));
+    get.mockImplementation(route(overview(), [incident({ status: "open" })]));
     renderAt("/", <Overview />);
     await waitFor(() => expect(within(screen.getByTestId("stat-Total incidents")).getByText("4")).toBeInTheDocument());
     expect(within(screen.getByTestId("stat-Recovery success rate")).getByText("50.0%")).toBeInTheDocument();
     expect(within(screen.getByTestId("stat-Tool failure rate")).getByText("10.0%")).toBeInTheDocument();
+    expect(within(screen.getByTestId("stat-Monitored services")).getByText("2")).toBeInTheDocument();
+  });
+
+  it("shows the recent activity feed from the audit log", async () => {
+    get.mockImplementation(async (url: string, params?: any) => (url === "/audit-logs"
+      ? page([{ id: "a1", incident_id: null, actor: "alice", action: "recovery.approved", details: null, request_id: null, created_at: "2026-01-01T10:00:00Z" }])
+      : route(overview())(url)));
+    renderAt("/", <Overview />);
+    expect(await screen.findByText("recovery approved")).toBeInTheDocument();
+    expect(screen.getByText(/by alice/)).toBeInTheDocument();
   });
 
   it("shows n/a rather than zeros when there is no data", async () => {
-    get.mockImplementation(async (url: string) => (url === "/stats/overview" ? overview({ total_incidents: 0, by_status: {}, by_severity: {}, recovery_success_rate: null, avg_investigation_seconds: null, avg_recovery_seconds: null, tool_failure_rate: null }) : page([])));
+    get.mockImplementation(route(overview({ total_incidents: 0, by_status: {}, by_severity: {}, recovery_success_rate: null, avg_investigation_seconds: null, avg_recovery_seconds: null, tool_failure_rate: null })));
     renderAt("/", <Overview />);
     await waitFor(() => expect(within(screen.getByTestId("stat-Recovery success rate")).getByText("n/a")).toBeInTheDocument());
     expect(screen.getAllByText("No incidents yet").length).toBeGreaterThan(0);
@@ -150,5 +190,22 @@ describe("Overview page", () => {
     get.mockRejectedValue(new Error("Cannot reach the AgentOps backend"));
     renderAt("/", <Overview />);
     expect((await screen.findAllByRole("alert"))[0]).toHaveTextContent("Cannot reach");
+  });
+});
+
+describe("Settings page", () => {
+  it("shows the safety policy returned by the backend", async () => {
+    get.mockResolvedValue({
+      environment: "development", simulation_enabled: true,
+      safety: { actions_allowed: ["rollback_deployment", "restart_pods"], approval_required_for_risk: ["high", "medium"], min_replicas: 1, max_replicas: 5, namespace: "agentops-demo", kubernetes_enabled: true },
+      verification: { max_error_rate: 0.05, max_p95_latency_seconds: 0.5, required_consecutive_passes: 3, timeout_seconds: 120 },
+      agent: { mode: "deterministic", provider: null, model: null },
+      monitored_services: [{ name: "demo-service", kind: "api" }, { name: "shopflow", kind: "website", title: "ShopFlow" }],
+    });
+    renderAt("/settings", <Settings />);
+    expect(await screen.findByText("rollback_deployment")).toBeInTheDocument();
+    expect(screen.getByText("agentops-demo")).toBeInTheDocument();
+    expect(screen.getByText("ShopFlow")).toBeInTheDocument();
+    expect(screen.getByText("5%")).toBeInTheDocument();
   });
 });
