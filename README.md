@@ -11,11 +11,14 @@ It is not a chatbot. The LLM never supplies operational facts and never changes 
 recorded from a real run; nothing to install). To run it live, follow **[docs/DEMO.md](docs/DEMO.md)**.
 The *Public Incidents* page adds real outages from the GitHub, npm and Docker status pages, kept separate from AgentOps' own incidents.
 
-![Incident detail: a faulty release detected, investigated, approved, rolled back and verified](docs/screenshots/incident.png)
+![Incident detail: a ShopFlow checkout failure detected and investigated, with evidence, waiting for approval](docs/screenshots/incident.png)
 
 > **Status: Phase 1 works end to end.** On 2026-12-05 the full Docker Compose + kind stack ran the whole workflow: faulty
 > release, Prometheus alert, Alertmanager webhook, investigation, human approval, Kubernetes rollback, verification.
-> Backend (71), demo service (7), frontend (18) and the real-stack end-to-end test pass. See
+> The same day all three demo websites passed it too: a bad deployment on each, plus database timeout, unhealthy instance,
+> high latency and high error rate spread across them. The dashboard and the three sites were then redesigned and the
+> new site-specific failures re-checked on the live stack (see [verification](#what-has-and-has-not-been-verified)).
+> Backend (85), demo service (32), frontend (29) and the real-stack end-to-end test pass. See
 > [what has and has not been verified](#what-has-and-has-not-been-verified) and [known limitations](#known-limitations).
 
 ## Problem statement
@@ -57,7 +60,35 @@ flowchart LR
   GRAF --> LOKI
 ```
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A step-by-step explanation of how it all works is in
+[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md), and a timed 10-minute talk with a live-demo script is in
+[docs/PRESENTATION.md](docs/PRESENTATION.md).
+
+## Demo Websites
+
+Three small applications to break on purpose, each its own Kubernetes deployment and its own service name in metrics,
+logs, alerts and incidents. Each looks and behaves like its own kind of product:
+
+| Website | Looks like | What works | Local URL |
+| --- | --- | --- | --- |
+| **ShopFlow** (`shopflow`) | an online shop | browse, search, filter, wishlist, product pages, cart with quantities, checkout and confirmation | http://localhost:8011 |
+| **PayFlow** (`payflow`) | a business payments app | balance and spend overview, searchable transaction history, payment details, send payment | http://localhost:8012 |
+| **BookEase** (`bookease`) | a booking site | destination and date search, listings, rooms and availability, reservation summary, confirmation, bookings | http://localhost:8013 |
+
+Open **Demo Websites** in the dashboard, pick one, and use its **Failure simulator**. Each site has failures that read
+naturally to a customer, for example *checkout unavailable* or *search slow* on ShopFlow, *payment returns 500* or
+*repeated payment failures* on PayFlow, *reservation unavailable* or *availability 500* on BookEase, plus *database
+timeout*, *unhealthy instance* and *failed deployment*. The failure appears inside that application's own workflow (an
+error panel on the checkout, payment or reservation step, not a pop-up) and affects only that application. The same
+pipeline as above then detects it, investigates, asks for approval, recovers and verifies it.
+
+What is real and what is not: requests, errors, latency, logs, metrics, alerts, rollbacks and pod restarts are real. The
+catalogue content (products, transactions, slots) is static sample data held in memory, and the database timeout is
+injected inside the application, because the sites have no database of their own. The websites need Mode B (Kubernetes);
+the hosted page cannot run them.
+
+They share one codebase and image ([`demo-service/`](demo-service/), selected by `SERVICE_NAME`). Only the services listed
+in [`backend/app/services/catalog.py`](backend/app/services/catalog.py) and the RBAC `resourceNames` can ever be acted on.
 
 ## Technology stack
 
@@ -92,7 +123,7 @@ nothing is fabricated. Example: with Loki down, no log evidence appears in the d
 1. The failure simulator genuinely changes `demo-service` (latency, 5xx responses, readiness) or rolls a faulty
    release (`2.0.0`, `BAD_RELEASE=true`) to the Kubernetes deployment.
 2. Prometheus scrapes the new behaviour; rules in [`infra/prometheus/rules/demo-service.yml`](infra/prometheus/rules/demo-service.yml)
-   fire: `HighErrorRate`, `HighLatency`, `ServiceUnavailable`, `UnhealthyInstances`.
+   fire per service: `HighErrorRate`, `HighLatency`, `ServiceUnavailable`, `UnhealthyInstances`, `DatabaseTimeout`.
 3. Alertmanager POSTs to the AgentOps webhook, which validates the payload (Pydantic), stores the alert, creates or
    attaches to the service's active incident, and queues an investigation. Webhook redelivery is idempotent
    (`fingerprint + startsAt` unique; Redis idempotency key).
@@ -140,7 +171,8 @@ Incident states: `open → investigating → awaiting_approval → recovering �
 * Kubernetes access via a **namespace-scoped Role** ([`k8s/40-rbac.yaml`](k8s/40-rbac.yaml)): no ClusterRole, no
   secrets, no exec, no create/delete of deployments. The backend uses a service-account token kubeconfig, never admin
   credentials; `scripts/kind-setup.*` prints `kubectl auth can-i` proofs.
-* Namespace and deployment are fixed in configuration, not parameters.
+* The namespace is fixed in configuration and the deployment follows the incident's service, which must be in the service
+  catalog; neither is a parameter of an action.
 * Human approval for medium/high risk; approvals/rejections recorded and shown on the timeline.
 * Distributed lock: one recovery per deployment at a time. Timeouts and bounded retries on every external call.
 * Fail closed: Kubernetes unreachable ⇒ proposal blocked; verification data missing ⇒ check fails.
@@ -182,20 +214,24 @@ docker compose -f docker-compose.yml -f docker-compose.k8s.yml up -d --build
 
 | Runs in Docker Compose | Runs in Kubernetes (kind, namespace `agentops-demo`) |
 | --- | --- |
-| backend, frontend, PostgreSQL, Redis, Prometheus, Alertmanager, Loki, Promtail, Grafana | demo-service (Deployment/Service/ConfigMap), Promtail DaemonSet, restricted RBAC |
+| backend, frontend, PostgreSQL, Redis, Prometheus, Alertmanager, Loki, Promtail, Grafana | demo-service, shopflow, payflow, bookease, Promtail DaemonSet, restricted RBAC |
 
 If a host port is already taken, set `FRONTEND_PORT`, `POSTGRES_PORT`, `BACKEND_PORT` etc. in `.env`. Ports bind to localhost only.
 
-The kind cluster publishes the demo service on host port 8001 (Prometheus scrapes `host.docker.internal:8001`).
+The kind cluster publishes the demo service on host port 8001 and the websites on 8011 to 8013 (Prometheus scrapes
+`host.docker.internal`). A cluster created before the websites existed lacks those mappings: delete it with
+`kind delete cluster --name agentops` and run the setup script again.
 Docker Desktop is assumed for `host.docker.internal`.
 
 ### Try it
 
-1. Open **Service Health** → *Failed deployment* (or *High error rate*, *High latency*, *Unhealthy instance*).
-2. Wait ~1–2 minutes: Prometheus fires, Alertmanager delivers, an incident appears.
-3. Open the incident → read the diagnosis → **Approve & execute**.
-4. Watch recovery and verification on the incident page; resolved only after verification passes.
-5. *Reset to normal* restores the baseline.
+1. Open **Demo Websites**, pick a site and **Open website** (new tab). Browse, add to the cart or start a payment.
+2. Back in AgentOps, use the **Failure simulator** (for example *Checkout service unavailable* on ShopFlow). Try the
+   same step on the site: it now fails in place with a reference id.
+3. Wait ~1–2 minutes: Prometheus fires, Alertmanager delivers, an incident appears for that site only.
+4. Open the incident → read the metrics, logs and diagnosis → **Approve & execute**.
+5. Watch recovery and verification on the incident page; resolved only after verification passes. Retry the step on the
+   site: it works again. *Reset to normal* restores the baseline at any time.
 
 ### Local development without Docker
 
@@ -233,7 +269,8 @@ Interactive docs: `http://localhost:8000/docs`. All routes are under `/api/v1`; 
 | Agent | `GET /agent/tools`, `GET /agent/executions`, `GET /agent/executions/{id}` |
 | Recovery | `GET /recovery/proposals`, `POST /recovery/proposals/{id}/approve\|reject`, `GET /recovery/actions` |
 | Telemetry | `GET /service/health`, `GET /service/metrics`, `GET /logs`, `GET /kubernetes/pods`, `GET /kubernetes/deployment`, `GET /deployments/history`, `GET /deployments/snapshots` |
-| Simulation | `GET /simulations`, `POST /simulations/{high_latency\|high_error_rate\|unhealthy_instances\|failed_deployment}`, `POST /simulations/reset` |
+| Websites | `GET /websites`, `GET /websites/{name}` |
+| Simulation | `GET /simulations`, `POST /simulations/{high_latency\|high_error_rate\|unhealthy_instances\|database_timeout\|failed_deployment}?service=`, `POST /simulations/reset?service=` |
 | Other | `GET /audit-logs`, `GET /stats/overview`; unversioned: `/health`, `/ready`, `/metrics` |
 
 Observability of AgentOps itself: structured JSON logs with request/incident/execution ids, `/metrics`
@@ -244,12 +281,12 @@ OpenTelemetry spans around investigations, tools and recoveries, and the Grafana
 ## Testing
 
 ```powershell
-cd backend;      .\.venv\Scripts\python -m pytest            # 71 tests
-cd demo-service; ..\backend\.venv\Scripts\python -m pytest tests   # 7 tests
-cd frontend;     npm test                                    # 18 tests
+cd backend;      .\.venv\Scripts\python -m pytest            # 85 tests
+cd demo-service; ..\backend\.venv\Scripts\python -m pytest tests   # 32 tests
+cd frontend;     npm test                                    # 29 tests
 ```
 
-Backend tests (71) cover the full webhook → DB → state machine → LangGraph agent → validation → recovery → verification
+Backend tests (85) cover the full webhook → DB → state machine → LangGraph agent → validation → recovery → verification
 path with **test doubles for Prometheus/Loki/Kubernetes** (`backend/tests/fakes.py`), plus:
 - Startup reconciliation: interrupted investigations are re-queued; interrupted recoveries fail safely (never re-executed).
 - `/metrics` endpoint: service error rate gauge is set from Prometheus; survives Prometheus being unavailable.
@@ -271,13 +308,21 @@ $env:AGENTOPS_E2E = "1"; backend\.venv\Scripts\python -m pytest tests/e2e -v -s
 | --- | --- |
 | Real stack (Docker Desktop, Windows): Prometheus rules fire, Alertmanager delivers, Loki ingests, agent investigates | Linux/macOS hosts |
 | kind cluster: RBAC restrictions, real rollback, verification, end-to-end test | PostgreSQL migration downgrade |
+| ShopFlow, PayFlow, BookEase: bad deployment, database timeout, unhealthy instance, latency and error rate, each resolved and verified, with no incident on another service | Every site-specific scenario (see below) on every website |
+| After the redesign, in the browser on the live stack: ShopFlow *checkout unavailable*, PayFlow *payment 500* and BookEase *reservation unavailable* each failed in the site's own workflow, raised a Prometheus incident for that site only, and were approved from the dashboard and recovered | Mobile layouts of ShopFlow and BookEase; the other site-specific scenarios |
 | Fail-closed behaviour without Kubernetes; all unit/integration tests | The LLM path against a live provider |
 
 ## Screenshots
 
-| Overview | Recovery approval | Service health |
+| Overview | Demo websites | Recovery approval |
 | --- | --- | --- |
-| ![Overview](docs/screenshots/overview.png) | ![Approvals](docs/screenshots/approvals.png) | ![Service health](docs/screenshots/health.png) |
+| ![Overview](docs/screenshots/overview.png) | ![Demo websites](docs/screenshots/websites.png) | ![Approvals](docs/screenshots/approvals.png) |
+
+| ShopFlow | PayFlow | BookEase |
+| --- | --- | --- |
+| ![ShopFlow](docs/screenshots/shopflow.png) | ![PayFlow](docs/screenshots/payflow.png) | ![BookEase](docs/screenshots/bookease.png) |
+
+![System health](docs/screenshots/health.png)
 
 All screenshots and the live demo come from a real run. To refresh them: run Mode B, then `node scripts/record-demo.mjs`
 and `./scripts/publish-demo.sh`.
@@ -287,7 +332,7 @@ and `./scripts/publish-demo.sh`.
 * Verified on one machine (Windows + Docker Desktop) only.
 * kind cluster config lives in `kind/kind-config.yaml` (moved out of `k8s/` so `kubectl apply -f k8s/` does not try to apply it as a Kubernetes manifest).
 * No authentication/RBAC in the API or UI (Phase 2); approvers self-identify by name. Run on localhost only.
-* One monitored service/deployment, single replica by default (fault state is per pod).
+* A fixed list of monitored services, single replica each (fault state is per pod).
 * Simulation admin token is a demo default; the demo-service admin API must not be exposed.
 * Verification uses 30s Prometheus rate windows and a settle delay, so recovery takes ~1–2 minutes by design.
 * `failed_deployment` and every recovery action need Kubernetes; Compose-only mode is investigate-and-escalate.

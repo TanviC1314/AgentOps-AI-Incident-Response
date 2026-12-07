@@ -21,5 +21,5 @@ backend/app/
 
 `open -> investigating -> awaiting_approval -> recovering -> resolved | failed`
 
-Transitions are enforced in `services/incident_service.py`. The LLM never sets a state; it
+Transitions are enforced in `services/incidents.py`. The LLM never sets a state; it
 only returns a structured diagnosis and proposal that the workflow code validates.
