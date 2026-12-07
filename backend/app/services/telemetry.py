@@ -1,16 +1,17 @@
 """Read-only telemetry functions shared by REST endpoints and agent tools. Each raises IntegrationError on failure."""
-from app.config import get_settings
 from app.integrations.http import IntegrationError
 from app.integrations.registry import get_clients
+from app.services import catalog
 
 
-def service_health() -> dict:
+def service_health(service: str | None = None) -> dict:
     """Direct probe + Prometheus view + Kubernetes readiness. Sub-sources fail independently."""
-    c = get_clients()
-    out: dict = {"service": get_settings().demo_service_name}
+    service = service or catalog.default_service()
+    c = get_clients(service)
+    out: dict = {"service": service}
     out["probe"] = c.demo.probe()
     try:
-        m = c.prometheus.service_metrics(window="1m")
+        m = c.prometheus.service_metrics(window="1m", service=service)
         out["prometheus"] = {k: m[k] for k in ("up", "healthy_instances", "unhealthy_instances", "versions")}
     except IntegrationError as exc:
         out["prometheus"] = {"error": exc.as_dict()}
@@ -25,21 +26,23 @@ def service_health() -> dict:
     return out
 
 
-def service_metrics(window: str = "1m", version: str | None = None) -> dict:
-    return get_clients().prometheus.service_metrics(window=window, version=version)
+def service_metrics(window: str = "1m", version: str | None = None, service: str | None = None) -> dict:
+    service = service or catalog.default_service()
+    return get_clients(service).prometheus.service_metrics(window=window, version=version, service=service)
 
 
 def recent_logs(minutes: int = 10, limit: int = 100, levels: list[str] | None = None, service: str | None = None) -> dict:
-    return get_clients().loki.query_logs(service or get_settings().demo_service_name, minutes, limit, levels)
+    service = service or catalog.default_service()
+    return get_clients(service).loki.query_logs(service, minutes, limit, levels)
 
 
-def kubernetes_pods() -> list[dict]:
-    return get_clients().cluster.list_pods()
+def kubernetes_pods(service: str | None = None) -> list[dict]:
+    return get_clients(service).cluster.list_pods()
 
 
-def deployment_status() -> dict:
-    return get_clients().cluster.get_deployment()
+def deployment_status(service: str | None = None) -> dict:
+    return get_clients(service).cluster.get_deployment()
 
 
-def deployment_history() -> list[dict]:
-    return get_clients().cluster.rollout_history()
+def deployment_history(service: str | None = None) -> list[dict]:
+    return get_clients(service).cluster.rollout_history()

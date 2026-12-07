@@ -40,3 +40,26 @@ def test_setup_scripts_point_at_the_existing_cluster_config():
     assert (ROOT / "kind" / "kind-config.yaml").is_file()
     for script in ("kind-setup.ps1", "kind-setup.sh"):
         assert "kind/kind-config.yaml" in (ROOT / "scripts" / script).read_text(encoding="utf-8")
+
+
+def test_every_website_is_wired_to_cluster_monitoring_and_recovery():
+    """A site added to the catalog but missed in one of these files would silently go unmonitored."""
+    import json
+
+    from app.services.catalog import WEBSITES
+
+    docs = [d for _, d in _docs("k8s")]
+    node_ports = {d["metadata"]["name"]: d["spec"]["ports"][0]["nodePort"] for d in docs if d["kind"] == "Service"}
+    kind = yaml.safe_load((ROOT / "kind" / "kind-config.yaml").read_text(encoding="utf-8"))
+    host_ports = {m["containerPort"]: m["hostPort"] for m in kind["nodes"][0]["extraPortMappings"]}
+    targets = json.loads((ROOT / "infra/prometheus/targets/demo-service.k8s.json").read_text(encoding="utf-8"))
+    scraped = {t["labels"]["service"]: t["targets"][0] for t in targets}
+    role = next(d for d in docs if d["kind"] == "Role")
+    deployments = {d["metadata"]["name"] for d in docs if d["kind"] == "Deployment"}
+    for name, site in WEBSITES.items():
+        assert name in deployments
+        assert host_ports[node_ports[name]] == site.port
+        assert scraped[name] == f"host.docker.internal:{site.port}"
+        for rule in role["rules"]:
+            if "resourceNames" in rule:
+                assert name in rule["resourceNames"]

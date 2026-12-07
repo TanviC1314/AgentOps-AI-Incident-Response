@@ -13,6 +13,7 @@ services:
       KUBERNETES_ENABLED: "true"
       KUBECONFIG_PATH: /etc/agentops/kubeconfig
       DEMO_SERVICE_URL: http://host.docker.internal:8001
+      DEMO_APPS_HOST: host.docker.internal   # ShopFlow, PayFlow, BookEase on ports 8011-8013
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - ./.kube/agentops-recovery.kubeconfig:/etc/agentops/kubeconfig:ro

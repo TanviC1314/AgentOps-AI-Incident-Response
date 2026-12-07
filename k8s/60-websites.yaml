@@ -1,0 +1,225 @@
+# The three demo websites: the demo-service image, one deployment each, selected by SERVICE_NAME.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopflow
+  namespace: agentops-demo
+  labels:
+    app: shopflow
+  annotations:
+    kubernetes.io/change-cause: "initial release 1.0.0"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: shopflow
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: shopflow
+    spec:
+      containers:
+        - name: shopflow
+          image: agentops/demo-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: demo-service-config
+          env:
+            - name: SERVICE_NAME
+              value: "shopflow"
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: BAD_RELEASE
+              value: "false"
+          readinessProbe:
+            httpGet: {path: /ready, port: 8001}
+            periodSeconds: 3
+            failureThreshold: 2
+          # Liveness is independent of simulated faults so kubelet never auto-heals a scenario.
+          livenessProbe:
+            httpGet: {path: /live, port: 8001}
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shopflow
+  namespace: agentops-demo
+  labels:
+    app: shopflow
+spec:
+  type: NodePort
+  selector:
+    app: shopflow
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001
+      nodePort: 30002   # mapped to host port 8011 by kind/kind-config.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payflow
+  namespace: agentops-demo
+  labels:
+    app: payflow
+  annotations:
+    kubernetes.io/change-cause: "initial release 1.0.0"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: payflow
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: payflow
+    spec:
+      containers:
+        - name: payflow
+          image: agentops/demo-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: demo-service-config
+          env:
+            - name: SERVICE_NAME
+              value: "payflow"
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: BAD_RELEASE
+              value: "false"
+          readinessProbe:
+            httpGet: {path: /ready, port: 8001}
+            periodSeconds: 3
+            failureThreshold: 2
+          # Liveness is independent of simulated faults so kubelet never auto-heals a scenario.
+          livenessProbe:
+            httpGet: {path: /live, port: 8001}
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payflow
+  namespace: agentops-demo
+  labels:
+    app: payflow
+spec:
+  type: NodePort
+  selector:
+    app: payflow
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001
+      nodePort: 30003   # mapped to host port 8012 by kind/kind-config.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookease
+  namespace: agentops-demo
+  labels:
+    app: bookease
+  annotations:
+    kubernetes.io/change-cause: "initial release 1.0.0"
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: bookease
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: bookease
+    spec:
+      containers:
+        - name: bookease
+          image: agentops/demo-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: demo-service-config
+          env:
+            - name: SERVICE_NAME
+              value: "bookease"
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: BAD_RELEASE
+              value: "false"
+          readinessProbe:
+            httpGet: {path: /ready, port: 8001}
+            periodSeconds: 3
+            failureThreshold: 2
+          # Liveness is independent of simulated faults so kubelet never auto-heals a scenario.
+          livenessProbe:
+            httpGet: {path: /live, port: 8001}
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookease
+  namespace: agentops-demo
+  labels:
+    app: bookease
+spec:
+  type: NodePort
+  selector:
+    app: bookease
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001
+      nodePort: 30004   # mapped to host port 8013 by kind/kind-config.yaml

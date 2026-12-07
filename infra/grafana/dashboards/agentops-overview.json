@@ -35,8 +35,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "min(up{job=\"demo-service\"})",
-          "legendFormat": "",
+          "expr": "min by (service) (up{job=\"demo-service\"})",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -67,8 +67,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(demo_service_healthy)",
-          "legendFormat": "",
+          "expr": "sum by (service) (demo_service_healthy)",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -100,7 +100,7 @@
         {
           "refId": "A",
           "expr": "demo_service_build_info == 1",
-          "legendFormat": "{{version}}",
+          "legendFormat": "{{service}} {{version}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -131,8 +131,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(demo_http_active_requests)",
-          "legendFormat": "",
+          "expr": "sum by (service) (demo_http_active_requests)",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -163,8 +163,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) or sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m])) * 0) / sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
-          "legendFormat": "",
+          "expr": "(sum by (service) (rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) or sum by (service) (rate(demo_http_requests_total{path=~\"/api/.*\"}[1m])) * 0) / sum by (service) (rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -195,8 +195,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum(rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])) by (le))",
-          "legendFormat": "",
+          "expr": "histogram_quantile(0.95, sum by (le, service) (rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])))",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -227,8 +227,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m])) by (version)",
-          "legendFormat": "{{version}}",
+          "expr": "sum by (version, service) (rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
+          "legendFormat": "{{service}} {{version}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -259,8 +259,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) or sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m])) * 0) / sum(rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
-          "legendFormat": "error ratio",
+          "expr": "(sum by (service) (rate(demo_http_requests_total{status=~\"5..\",path=~\"/api/.*\"}[1m])) or sum by (service) (rate(demo_http_requests_total{path=~\"/api/.*\"}[1m])) * 0) / sum by (service) (rate(demo_http_requests_total{path=~\"/api/.*\"}[1m]))",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -291,8 +291,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum(rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])) by (le))",
-          "legendFormat": "p50",
+          "expr": "histogram_quantile(0.5, sum by (le, service) (rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])))",
+          "legendFormat": "{{service}} p50",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -300,8 +300,8 @@
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum(rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])) by (le))",
-          "legendFormat": "p95",
+          "expr": "histogram_quantile(0.95, sum by (le, service) (rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])))",
+          "legendFormat": "{{service}} p95",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -309,8 +309,8 @@
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.99, sum(rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])) by (le))",
-          "legendFormat": "p99",
+          "expr": "histogram_quantile(0.99, sum by (le, service) (rate(demo_http_request_duration_seconds_bucket{path=~\"/api/.*\"}[1m])))",
+          "legendFormat": "{{service}} p99",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -341,8 +341,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(process_resident_memory_bytes{job=\"demo-service\"})",
-          "legendFormat": "rss",
+          "expr": "sum by (service) (process_resident_memory_bytes{job=\"demo-service\"})",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -373,8 +373,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(process_cpu_seconds_total{job=\"demo-service\"}[1m]))",
-          "legendFormat": "cpu",
+          "expr": "sum by (service) (rate(process_cpu_seconds_total{job=\"demo-service\"}[1m]))",
+          "legendFormat": "{{service}}",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -594,7 +594,7 @@
     },
     {
       "id": 99,
-      "title": "demo-service logs (Loki)",
+      "title": "Application logs (Loki)",
       "type": "logs",
       "datasource": {
         "type": "loki",
@@ -609,7 +609,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{service=\"demo-service\"}",
+          "expr": "{service=~\"demo-service|shopflow|payflow|bookease\"}",
           "datasource": {
             "type": "loki",
             "uid": "loki"

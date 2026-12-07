@@ -20,6 +20,7 @@ from app.recovery.proposals import create_proposal
 from app.recovery.validation import validate_action
 from app.recovery.verification import default_criteria, verify_recovery
 from app.repositories.incidents import IncidentRepository
+from app.services import catalog
 from app.services import incidents as incident_service
 from app.services.audit import record_audit
 
@@ -50,16 +51,16 @@ def execute_proposal(proposal_id: str) -> None:
 
 def _execute(db: Session, proposal_id: str) -> None:
     settings = get_settings()
-    clients = get_clients()
     queue = get_queue()
     proposal = db.get(RecoveryProposal, proposal_id)
     if proposal is None:
         logger.error("proposal not found", extra={"proposal_id": proposal_id})
         return
     incident = db.get(Incident, proposal.incident_id)
+    clients = get_clients(incident.service)  # every read and write below is scoped to the affected service
     token = incident_id_var.set(proposal.incident_id)
     repo = IncidentRepository(db)
-    lock_key = f"recovery:{settings.kubernetes_namespace}/{settings.kubernetes_deployment}"
+    lock_key = f"recovery:{settings.kubernetes_namespace}/{catalog.deployment_for(incident.service)}"
     locked = False
     action: RecoveryAction | None = None
     started = time.monotonic()
@@ -180,7 +181,7 @@ def _escalate_or_fail(db: Session, incident: Incident, failed: RecoveryProposal,
     attempts = db.scalar(select(func.count()).select_from(RecoveryProposal).where(
         RecoveryProposal.incident_id == incident.id, RecoveryProposal.status.in_(["failed", "executed"]))) or 0
     if failed.action_type != ActionType.ROLLBACK_DEPLOYMENT.value and attempts < MAX_RECOVERY_ATTEMPTS:
-        probe = validate_action(ActionType.ROLLBACK_DEPLOYMENT.value, {}, get_clients().cluster, settings)
+        probe = validate_action(ActionType.ROLLBACK_DEPLOYMENT.value, {}, get_clients(incident.service).cluster, settings)
         if probe.ok:
             IncidentRepository(db).add_event(incident.id, "recovery_escalated",
                                              "Recovery did not verify; escalating to a rollback proposal (requires approval)")

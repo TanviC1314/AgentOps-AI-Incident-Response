@@ -31,7 +31,7 @@ def create_proposal(
     """Validate (safety checks) and store a proposal; moves the incident to AWAITING_APPROVAL or RECOVERING."""
     settings = get_settings()
     repo = IncidentRepository(db)
-    result = validate_action(action_type, params, get_clients().cluster, settings)
+    result = validate_action(action_type, params, get_clients(incident.service).cluster, settings)
     requires_approval = result.risk.value in settings.approval_risk_levels
     proposal = RecoveryProposal(
         incident_id=incident.id, execution_id=execution_id, action_type=action_type, parameters=result.params or params,

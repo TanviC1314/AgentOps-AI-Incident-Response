@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     kubernetes_deployment: str = "demo-service"
     kubeconfig_path: str = ""
     demo_service_name: str = "demo-service"
+    demo_apps_host: str = "localhost"  # host the backend uses to reach the demo websites
+    demo_apps_public_host: str = "localhost"  # host the browser uses
     demo_baseline_version: str = "1.0.0"
     demo_bad_version: str = "2.0.0"
     simulation_enabled: bool = True

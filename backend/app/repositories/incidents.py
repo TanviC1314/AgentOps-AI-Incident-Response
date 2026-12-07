@@ -19,13 +19,15 @@ class IncidentRepository:
         self.db.flush()
         return incident
 
-    def list_page(self, status: str | None, severity: str | None, page: int, page_size: int):
+    def list_page(self, status: str | None, severity: str | None, page: int, page_size: int, service: str | None = None):
         stmt = select(Incident)
         count = select(func.count()).select_from(Incident)
         if status:
             stmt, count = stmt.where(Incident.status == status), count.where(Incident.status == status)
         if severity:
             stmt, count = stmt.where(Incident.severity == severity), count.where(Incident.severity == severity)
+        if service:
+            stmt, count = stmt.where(Incident.service == service), count.where(Incident.service == service)
         total = self.db.scalar(count) or 0
         items = self.db.scalars(
             stmt.order_by(Incident.created_at.desc()).offset((page - 1) * page_size).limit(page_size)

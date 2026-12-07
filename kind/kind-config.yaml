@@ -13,3 +13,15 @@ nodes:
         hostPort: 8001         # Prometheus (compose) scrapes host.docker.internal:8001
         listenAddress: "127.0.0.1"
         protocol: TCP
+      - containerPort: 30002   # shopflow
+        hostPort: 8011
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30003   # payflow
+        hostPort: 8012
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30004   # bookease
+        hostPort: 8013
+        listenAddress: "127.0.0.1"
+        protocol: TCP

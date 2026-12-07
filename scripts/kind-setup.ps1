@@ -21,6 +21,11 @@ if (-not (kind get clusters 2>$null | Select-String -SimpleMatch "agentops")) {
 }
 $ctx = "kind-agentops"
 
+# Port mappings are fixed when a cluster is created, so an older cluster cannot serve the demo websites.
+if (-not (docker port agentops-control-plane 2>$null | Select-String -SimpleMatch ":8013")) {
+    throw "The existing 'agentops' cluster has no port mappings for the demo websites. Run 'kind delete cluster --name agentops' and this script again (incident history is kept)."
+}
+
 docker build -t agentops/demo-service:1.0.0 demo-service
 Assert-LastExit "docker build"
 docker tag agentops/demo-service:1.0.0 agentops/demo-service:2.0.0   # 2.0.0 is the "faulty release" used by the failed_deployment scenario
@@ -30,8 +35,10 @@ Assert-LastExit "kind load docker-image"
 
 kubectl --context $ctx apply -f k8s/
 Assert-LastExit "kubectl apply"
-kubectl --context $ctx -n agentops-demo rollout status deployment/demo-service --timeout=120s
-Assert-LastExit "demo-service rollout"
+foreach ($app in "demo-service", "shopflow", "payflow", "bookease") {
+    kubectl --context $ctx -n agentops-demo rollout status "deployment/$app" --timeout=120s
+    Assert-LastExit "$app rollout"
+}
 
 # --- restricted kubeconfig (service-account token, never admin credentials)
 $server = kubectl --context $ctx config view --minify -o jsonpath='{.clusters[0].cluster.server}'
@@ -66,6 +73,8 @@ Write-Host "`nRBAC checks for $sa"
 $checks = @(
     @("delete pods (agentops-demo)", "delete pods -n agentops-demo", "yes"),
     @("patch deployments (agentops-demo)", "patch deployments/demo-service -n agentops-demo", "yes"),
+    @("patch the shopflow website", "patch deployments/shopflow -n agentops-demo", "yes"),
+    @("patch other deployments", "patch deployments/something-else -n agentops-demo", "no"),
     @("delete pods (kube-system)", "delete pods -n kube-system", "no"),
     @("list nodes", "list nodes", "no"),
     @("get secrets (agentops-demo)", "get secrets -n agentops-demo", "no"),

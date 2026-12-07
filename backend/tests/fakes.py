@@ -1,5 +1,6 @@
 """Test doubles. FakeCluster is a *test* stand-in for Kubernetes; production code never uses it."""
 import copy
+import re
 
 import httpx
 
@@ -118,7 +119,7 @@ def prom_transport(values: dict[str, float | None] | None = None, versions=("2.0
             raise httpx.ConnectError("connection refused")
         if handler:
             return handler(request)
-        q = request.url.params.get("query", "")
+        q = unscoped(request.url.params.get("query", ""))
         if "demo_service_build_info" in q:
             return httpx.Response(200, json={"status": "success", "data": {"result": [{"metric": {"version": v}, "value": [0, "1"]} for v in versions]}})
         name = classify(q)
@@ -146,8 +147,16 @@ def loki_transport(lines=None, fail=False):
     return httpx.MockTransport(_handle)
 
 
+def unscoped(q: str) -> str:
+    """PromQL without its service selector, so doubles can match on the query's shape."""
+    return re.sub(r'{service="[^"]*"}|,service="[^"]*"', "", q)
+
+
 def classify(q: str) -> str:
     """Map a PromQL string issued by PrometheusClient.service_metrics to a metric name."""
+    q = unscoped(q)
+    if "demo_db_timeouts_total" in q:
+        return "db_timeouts_per_s"
     if "histogram_quantile" in q:
         return "p95_latency_seconds"
     if " / sum(rate(" in q:
@@ -171,7 +180,7 @@ def classify(q: str) -> str:
     return "unknown"
 
 
-GOOD = {"error_ratio": 0.0, "p95_latency_seconds": 0.05, "request_rate_per_s": 5.0, "error_rate_per_s": 0.0, "active_requests": 1,
+GOOD = {"error_ratio": 0.0, "db_timeouts_per_s": 0, "p95_latency_seconds": 0.05, "request_rate_per_s": 5.0, "error_rate_per_s": 0.0, "active_requests": 1,
         "healthy_instances": 1, "unhealthy_instances": 0, "up": 1, "memory_bytes": 5e7, "cpu_cores": 0.05}
 BAD_ERRORS = {**GOOD, "error_ratio": 0.6, "error_rate_per_s": 3.0}
 BAD_UNHEALTHY = {**GOOD, "unhealthy_instances": 1, "healthy_instances": 0}

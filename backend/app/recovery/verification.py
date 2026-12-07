@@ -50,7 +50,7 @@ def run_checks(criteria: dict, clients: Clients) -> list[dict]:
     checks.append(_c("service_ready_probe", ready == 200, ready, 200, "direct /ready probe of the service"))
 
     try:
-        m = clients.prometheus.service_metrics(window="30s", version=version)
+        m = clients.prometheus.service_metrics(window="30s", version=version, service=clients.service)
         checks.append(_c("prometheus_target_up", m["up"] == 1, m["up"], 1, "Prometheus scrape target"))
         checks.append(_c("no_unhealthy_instances", m["unhealthy_instances"] == 0, m["unhealthy_instances"], 0, "demo_service_healthy == 0 count"))
         er = m["error_ratio"]

@@ -23,7 +23,7 @@ def _routers():
     """Routers are imported lazily so that feature modules can be added independently."""
     from importlib import import_module
 
-    names = ["agent", "recovery", "telemetry", "simulation", "stats"]
+    names = ["agent", "recovery", "telemetry", "simulation", "stats", "websites", "system"]
     out = []
     for name in names:
         try:
@@ -132,17 +132,19 @@ def create_app() -> FastAPI:
         from app.integrations.registry import get_clients
         from app.models import Incident
         from app.repositories.incidents import TERMINAL
+        from app.services import catalog
 
         with session_factory()() as db:
             metrics.INCIDENTS_ACTIVE.set(
                 db.scalar(select(func.count()).select_from(Incident).where(Incident.status.not_in(TERMINAL))) or 0
             )
         try:
-            ratio = get_clients().prometheus.scalar(error_ratio_query("1m"))
-            if ratio is not None:
-                metrics.SERVICE_ERROR_RATE.set(ratio)
+            for service in (catalog.default_service(), *catalog.WEBSITES):
+                ratio = get_clients().prometheus.scalar(error_ratio_query("1m", f',service="{service}"'))
+                if ratio is not None:
+                    metrics.SERVICE_ERROR_RATE.labels(service).set(ratio)
         except IntegrationError:
-            pass  # Prometheus unavailable: leave gauge at its last known value
+            pass  # Prometheus unavailable: leave gauges at their last known values
         return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     return app

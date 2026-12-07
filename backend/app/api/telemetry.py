@@ -10,16 +10,20 @@ from app.services import telemetry
 router = APIRouter(tags=["telemetry"])
 
 
+SERVICE = Query(None, pattern=r"^[\w.\-]+$")
+
+
 @router.get("/service/health")
-def service_health():
-    """Live health of the monitored service (direct probe + Prometheus + Kubernetes)."""
-    return telemetry.service_health()
+def service_health(service: str | None = SERVICE):
+    """Live health of a monitored service (direct probe + Prometheus + Kubernetes)."""
+    return telemetry.service_health(service)
 
 
 @router.get("/service/metrics")
-def service_metrics(window: str = Query("1m", pattern=r"^\d{1,3}[smh]$"), version: str | None = Query(None, pattern=r"^[\w.\-]+$")):
+def service_metrics(window: str = Query("1m", pattern=r"^\d{1,3}[smh]$"), version: str | None = Query(None, pattern=r"^[\w.\-]+$"),
+                    service: str | None = SERVICE):
     """Metrics from Prometheus. 503 if Prometheus is unreachable (no fabricated values)."""
-    return telemetry.service_metrics(window, version)
+    return telemetry.service_metrics(window, version, service)
 
 
 @router.get("/logs")
@@ -34,18 +38,18 @@ def logs(
 
 
 @router.get("/kubernetes/pods")
-def pods():
-    return {"namespace": _ns(), "pods": telemetry.kubernetes_pods()}
+def pods(service: str | None = SERVICE):
+    return {"namespace": _ns(), "pods": telemetry.kubernetes_pods(service)}
 
 
 @router.get("/kubernetes/deployment")
-def deployment():
-    return telemetry.deployment_status()
+def deployment(service: str | None = SERVICE):
+    return telemetry.deployment_status(service)
 
 
 @router.get("/deployments/history")
-def history():
-    return {"namespace": _ns(), "revisions": telemetry.deployment_history()}
+def history(service: str | None = SERVICE):
+    return {"namespace": _ns(), "revisions": telemetry.deployment_history(service)}
 
 
 class SnapshotOut(ORMModel):

@@ -83,7 +83,7 @@ def build_graph(ctx: ToolContext, execution: AgentExecution, llm_transport=None)
                 candidate = sanitize(analyze_with_llm(settings, prompt, llm_transport), {e.id for e in evidence})
                 # Safety gate: the LLM's action must pass the same validation as any other proposal.
                 check = validate_action(candidate.recommended_action.action_type.value, candidate.recommended_action.parameters,
-                                        get_clients().cluster, settings) if candidate.recommended_action.action_type != ActionType.NONE else None
+                                        get_clients(ctx.incident.service).cluster, settings) if candidate.recommended_action.action_type != ActionType.NONE else None
                 if check is not None and not check.ok:
                     err = "LLM proposed an action that failed safety validation: " + "; ".join(check.errors)
                 else:

@@ -20,11 +20,12 @@ router = APIRouter(tags=["incidents"])
 def list_incidents(
     status: IncidentStatus | None = None,
     severity: Severity | None = None,
+    service: str | None = Query(None, pattern=r"^[\w.\-]+$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_session),
 ):
-    items, total = IncidentRepository(db).list_page(status.value if status else None, severity.value if severity else None, page, page_size)
+    items, total = IncidentRepository(db).list_page(status.value if status else None, severity.value if severity else None, page, page_size, service)
     return Page[IncidentOut](items=[IncidentOut.model_validate(i) for i in items], total=total, page=page, page_size=page_size)
 
 

@@ -18,6 +18,7 @@ from app.core.queue import ResilientQueue
 from app.models import AgentExecution, Incident, RecoveryAction, RecoveryProposal
 from app.models.enums import IncidentStatus, ProposalStatus
 from app.repositories.incidents import IncidentRepository
+from app.services import catalog
 from app.services import incidents as incident_service
 from app.services.audit import record_audit
 
@@ -57,7 +58,7 @@ def recover_interrupted_work(db: Session, queue: ResilientQueue) -> dict[str, in
                 jobs.append({"type": "execute_proposal", "proposal_id": proposals[0].id})
                 counts["executions_requeued"] += 1
                 continue
-            queue.release_lock(f"recovery:{settings.kubernetes_namespace}/{settings.kubernetes_deployment}")
+            queue.release_lock(f"recovery:{settings.kubernetes_namespace}/{catalog.deployment_for(incident.service)}")
             for proposal in proposals:
                 proposal.status = ProposalStatus.FAILED.value
             for action in db.scalars(select(RecoveryAction).where(RecoveryAction.incident_id == incident.id, RecoveryAction.status == "running")):

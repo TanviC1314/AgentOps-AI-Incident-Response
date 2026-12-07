@@ -15,14 +15,12 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-  # The monitored workload. Targets live in a file so the Kubernetes override can swap them
+  # The monitored workloads. Each target carries its own `service` label, which alert rules and the backend rely on.
+  # Targets live in a file so the Kubernetes override can swap them
   # (docker-compose.k8s.yml) without editing this config.
   - job_name: demo-service
     file_sd_configs:
       - files: ["/etc/prometheus/targets/demo-service.json"]
-    relabel_configs:
-      - target_label: service
-        replacement: demo-service
 
   - job_name: agentops-backend
     static_configs:

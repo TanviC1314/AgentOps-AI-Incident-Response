@@ -23,7 +23,7 @@ TOOL_DURATION = Histogram(
 )
 AGENT_RUNS = Counter("agentops_agent_runs_total", "Agent runs", ["mode", "status"])
 WEBHOOKS = Counter("agentops_alert_webhooks_total", "Alertmanager webhook alerts", ["result"])
-SERVICE_ERROR_RATE = Gauge("agentops_service_error_rate", "Monitored service 5xx ratio (from Prometheus)")
+SERVICE_ERROR_RATE = Gauge("agentops_service_error_rate", "Monitored service 5xx ratio (from Prometheus)", ["service"])
 
 HTTP_REQUESTS = Counter("agentops_http_requests_total", "AgentOps API requests", ["method", "path", "status"])
 HTTP_DURATION = Histogram("agentops_http_request_duration_seconds", "AgentOps API latency", ["method", "path"])

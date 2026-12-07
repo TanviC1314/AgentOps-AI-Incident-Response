@@ -1,3 +1,6 @@
 [
-  { "targets": ["host.docker.internal:8001"], "labels": { "env": "kind" } }
+  { "targets": ["host.docker.internal:8001"], "labels": { "env": "kind", "service": "demo-service" } },
+  { "targets": ["host.docker.internal:8011"], "labels": { "env": "kind", "service": "shopflow" } },
+  { "targets": ["host.docker.internal:8012"], "labels": { "env": "kind", "service": "payflow" } },
+  { "targets": ["host.docker.internal:8013"], "labels": { "env": "kind", "service": "bookease" } }
 ]

@@ -207,14 +207,15 @@ class KubernetesCluster:
         return {**last, "rollout_complete": False}
 
 
-def build_cluster(settings) -> ClusterClient:
+def build_cluster(settings, deployment: str | None = None) -> ClusterClient:
+    deployment = deployment or settings.kubernetes_deployment
     if not settings.kubernetes_enabled:
-        return UnavailableCluster(settings.kubernetes_namespace, settings.kubernetes_deployment, "kubernetes integration disabled (KUBERNETES_ENABLED=false)")
+        return UnavailableCluster(settings.kubernetes_namespace, deployment, "kubernetes integration disabled (KUBERNETES_ENABLED=false)")
     try:
-        return KubernetesCluster(settings.kubernetes_namespace, settings.kubernetes_deployment, settings.kubeconfig_path)
+        return KubernetesCluster(settings.kubernetes_namespace, deployment, settings.kubeconfig_path)
     except Exception as exc:
         logger.warning("kubernetes client init failed", exc_info=True)
-        return UnavailableCluster(settings.kubernetes_namespace, settings.kubernetes_deployment, f"client init failed: {type(exc).__name__}: {exc}")
+        return UnavailableCluster(settings.kubernetes_namespace, deployment, f"client init failed: {type(exc).__name__}: {exc}")
 
 
 def now_iso() -> str:

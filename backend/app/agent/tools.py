@@ -39,27 +39,27 @@ class ToolContext:
 # ---- tool implementations (read-only, except propose_recovery_action which only *stores* a proposal)
 
 def get_service_health(ctx: ToolContext) -> dict:
-    return telemetry.service_health()
+    return telemetry.service_health(ctx.incident.service)
 
 
 def get_service_metrics(ctx: ToolContext, window: str = "1m") -> dict:
-    return telemetry.service_metrics(window)
+    return telemetry.service_metrics(window, service=ctx.incident.service)
 
 
 def get_recent_logs(ctx: ToolContext, minutes: int = 10, limit: int = 100, levels: list[str] | None = None) -> dict:
-    return telemetry.recent_logs(minutes, limit, levels)
+    return telemetry.recent_logs(minutes, limit, levels, ctx.incident.service)
 
 
 def get_kubernetes_pods(ctx: ToolContext) -> dict:
-    return {"pods": telemetry.kubernetes_pods()}
+    return {"pods": telemetry.kubernetes_pods(ctx.incident.service)}
 
 
 def get_deployment_status(ctx: ToolContext) -> dict:
-    return telemetry.deployment_status()
+    return telemetry.deployment_status(ctx.incident.service)
 
 
 def get_deployment_history(ctx: ToolContext) -> dict:
-    return {"revisions": telemetry.deployment_history()}
+    return {"revisions": telemetry.deployment_history(ctx.incident.service)}
 
 
 def get_previous_incidents(ctx: ToolContext, limit: int = 5) -> dict:

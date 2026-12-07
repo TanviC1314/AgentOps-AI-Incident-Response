@@ -19,7 +19,7 @@ data:
           - targets: [localhost]
             labels:
               job: demo-pods
-              __path__: /var/log/pods/agentops-demo_demo-service-*/demo-service/*.log
+              __path__: /var/log/pods/agentops-demo_{demo-service,shopflow,payflow,bookease}-*/*/*.log
         pipeline_stages:
           - cri: {}
           - json:

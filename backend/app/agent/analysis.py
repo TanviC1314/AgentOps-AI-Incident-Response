@@ -24,6 +24,8 @@ class Signals:
     error_ratio: float | None = None
     p95: float | None = None
     request_rate: float | None = None
+    db_timeouts: float | None = None
+    db_timeout_logs: int = 0
     unhealthy_instances: float | None = None
     up: float | None = None
     probe_ready: int | None = None
@@ -52,10 +54,14 @@ class Signals:
 
     @property
     def recent_deploy(self) -> bool:
-        entry = self.current_history_entry
-        if not entry or not self.alert_start or not self.previous_revision:
+        entry, previous = self.current_history_entry, self.previous_revision
+        if not entry or not self.alert_start or not previous:
             return False
         created = datetime.fromisoformat(entry["created_at"])
+        # After a rollback the current ReplicaSet is older than the one before it: not a new release, and rolling
+        # "back" again would reinstate the version that was just removed.
+        if created <= datetime.fromisoformat(previous["created_at"]):
+            return False
         return timedelta(0) <= self.alert_start - created <= RECENT_DEPLOY_WINDOW
 
 
@@ -90,10 +96,11 @@ def build_evidence(incident: Incident, alerts: list[Alert], results: dict[str, T
         m = r.data
         sig.error_ratio, sig.p95, sig.request_rate = m["error_ratio"], m["p95_latency_seconds"], m["request_rate_per_s"]
         sig.unhealthy_instances, sig.up = m["unhealthy_instances"], m["up"]
+        sig.db_timeouts = m.get("db_timeouts_per_s")
         fmt = lambda v, f: "no data" if v is None else f.format(v)  # noqa: E731
         eb.add("metrics", "prometheus", "get_service_metrics",
                f"Prometheus ({m['window']} window): 5xx ratio {fmt(m['error_ratio'], '{:.1%}')}, p95 latency {fmt(m['p95_latency_seconds'], '{:.2f}s')}, "
-               f"{fmt(m['request_rate_per_s'], '{:.1f}')} req/s, unhealthy instances {fmt(m['unhealthy_instances'], '{:.0f}')}, up={fmt(m['up'], '{:.0f}')}, versions {m['versions']}", m)
+               f"{fmt(m['request_rate_per_s'], '{:.1f}')} req/s, database timeouts {fmt(m.get('db_timeouts_per_s'), '{:.1f}/s')}, unhealthy instances {fmt(m['unhealthy_instances'], '{:.0f}')}, up={fmt(m['up'], '{:.0f}')}, versions {m['versions']}", m)
     elif r:
         eb.gap("get_service_metrics", r)
 
@@ -113,6 +120,7 @@ def build_evidence(incident: Incident, alerts: list[Alert], results: dict[str, T
         sig.error_log_count = len(errs)
         sig.error_log_versions = {e["version"] for e in errs if e.get("version")}
         sig.top_errors = d["top_error_messages"]
+        sig.db_timeout_logs = sum(1 for e in errs if "database connection timeout" in str(e.get("message", "")).lower())
         top = "; ".join(f"'{t['message']}' x{t['count']}" for t in d["top_error_messages"][:3]) or "none"
         eb.add("logs", "loki", "get_recent_logs",
                f"Loki: {d['count']} log lines in last {d['window_minutes']}m, levels {d['level_counts']}, {len(errs)} ERROR; top messages: {top}; "
@@ -199,7 +207,9 @@ def deterministic_analysis(sig: Signals, ids: dict[str, str], incident: Incident
         ]
         met = [s for s in support if s[1]]
         confirmed = len(met) == 3
-        top = sig.top_errors[0]["message"] if sig.top_errors else None
+        # Quote the application's own error rather than an access-log line ("GET /x -> 500") when there is one.
+        messages = [t["message"] for t in sig.top_errors]
+        top = next((m for m in messages if " -> " not in m), messages[0] if messages else None)
         return LLMAnalysis(
             incident_summary=summary, observed_symptoms=symptoms,
             root_cause=RootCause(
@@ -213,7 +223,21 @@ def deterministic_analysis(sig: Signals, ids: dict[str, str], incident: Incident
                 rationale=f"Roll back to revision {prev['revision']} ({prev['version']}) which ran before the errors began. Evidence: {', '.join(ev('metrics', 'logs', 'recent_deploy'))}."),
             risk_factors=["rollback restarts pods and briefly reduces capacity", f"reverts {cur['version']} -> {prev['version']}; features in {cur['version']} become unavailable"],
         )
-    # 2. Unhealthy instances
+    # 2. Database connection timeouts reported by the application itself
+    if (sig.db_timeouts or 0) > 0 or sig.db_timeout_logs or "DatabaseTimeout" in names:
+        confirmed = (sig.db_timeouts or 0) > 0 and sig.db_timeout_logs > 0
+        return LLMAnalysis(
+            incident_summary=summary, observed_symptoms=symptoms + ["database connection timeouts"],
+            root_cause=RootCause(description="Requests are failing because the service times out connecting to its database",
+                                 confirmed=confirmed, evidence_refs=ev("metrics", "logs") + alert_refs),
+            hypotheses=["Stale or exhausted connection pool inside the running process", "The database itself is unreachable (a restart would not fix that)"],
+            confidence="high" if confirmed else "medium",
+            recommended_action=RecommendedAction(
+                action_type=ActionType.RESTART_PODS, parameters={"scope": "all"},
+                rationale="Restart the pods to rebuild database connections; no recent release explains the timeouts."),
+            risk_factors=["restart briefly interrupts the service", "if the database is down, verification will fail"],
+        )
+    # 3. Unhealthy instances
     if unhealthy and not high_err:
         scope = "unhealthy" if sig.pods_not_ready else "all"
         confirmed = sig.probe_ready not in (None, 200)
@@ -229,7 +253,7 @@ def deterministic_analysis(sig: Signals, ids: dict[str, str], incident: Incident
                 rationale=f"Restart {scope} pod(s); no recent deployment change was found, so the fault is instance-level."),
             risk_factors=["restart briefly interrupts the affected pod(s)"],
         )
-    # 3. Latency / errors / downtime without a recent deploy (or no rollback target)
+    # 4. Latency / errors / downtime without a recent deploy (or no rollback target)
     if high_lat or high_err or down:
         what = "elevated 5xx error rate" if high_err else "high latency" if high_lat else "service unavailable"
         deploy_note = "no recent deployment change correlates with the incident" if not sig.recent_deploy else "no safe rollback target was identified"
@@ -244,7 +268,7 @@ def deterministic_analysis(sig: Signals, ids: dict[str, str], incident: Incident
                 rationale=f"Restarting pods clears instance-level state and is the least invasive action available; {deploy_note}."),
             risk_factors=["root cause unconfirmed: restart may not fix the issue", "restart briefly interrupts the pod(s)"],
         )
-    # 4. Nothing actionable
+    # 5. Nothing actionable
     return LLMAnalysis(
         incident_summary=summary, observed_symptoms=symptoms,
         root_cause=RootCause(description="No failing condition is currently observable in metrics, logs or Kubernetes state", confirmed=False,
