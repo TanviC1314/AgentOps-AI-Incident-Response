@@ -80,3 +80,21 @@ def test_bad_release_fails_requests(client):
     main.BAD_RELEASE = True
     codes = {client.get("/api/orders/1").status_code for _ in range(40)}
     assert 500 in codes
+
+
+def test_db_timeout_returns_503_counts_and_logs(client, monkeypatch, caplog):
+    monkeypatch.setattr(main, "DB_TIMEOUT_SECONDS", 0.01)
+    before = metric_value(client, "demo_db_timeouts_total", '{version="1.0.0"}')
+    client.post("/admin/faults", json={"type": "db_timeout"}, headers=H)
+    r = client.get("/api/orders/1")
+    assert r.status_code == 503 and r.json()["detail"] == "database connection timeout"
+    assert metric_value(client, "demo_db_timeouts_total", '{version="1.0.0"}') == before + 1
+    assert any("Database connection timeout" in m for m in caplog.messages)
+    client.post("/admin/reset", headers=H)
+    assert client.get("/api/orders/1").status_code == 200
+
+
+def test_unknown_paths_share_one_metric_label(client):
+    client.get("/no-such-page-123")
+    text = client.get("/metrics").text
+    assert 'path="unmatched"' in text and "no-such-page-123" not in text

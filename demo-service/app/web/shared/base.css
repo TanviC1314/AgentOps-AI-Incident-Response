@@ -1,0 +1,67 @@
+/* Shared foundations for the three demo websites. Each site sets its own tokens and layout on top of this. */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --brand: #2563eb; --brand-dark: #1d4ed8; --brand-soft: #eff4ff;
+  --bg: #fff; --surface: #fff; --subtle: #f6f7f9; --line: #e3e6ea; --line-strong: #cfd4da;
+  --text: #17202a; --muted: #5f6b7a; --good: #0f7b4a; --good-soft: #e7f6ee; --warn: #9a6200; --warn-soft: #fff4dc; --bad: #b42318; --bad-soft: #fdecea;
+  --radius: 6px; --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 14px/1.5 var(--font); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+img, svg { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.icon.fill { fill: currentColor; stroke: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; cursor: pointer; transition: background .12s, border-color .12s; white-space: nowrap; }
+.btn:hover { background: var(--subtle); }
+.btn:disabled, .btn[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+.btn.block { width: 100%; }
+.btn.small { min-height: 30px; padding: 0 10px; font-size: 13px; }
+.btn.link { border: 0; background: none; padding: 0; min-height: 0; color: var(--brand); font-weight: 600; }
+.btn .spinner { width: 14px; height: 14px; }
+.spinner { border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+label.field { display: block; font-weight: 600; font-size: 13px; }
+label.field > span { display: block; margin-bottom: 4px; }
+.input, select.input, textarea.input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fff; }
+.input:hover { border-color: #9aa3ae; }
+.input:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: var(--brand); }
+.input[aria-invalid=true] { border-color: var(--bad); }
+.field-error { color: var(--bad); font-size: 12px; font-weight: 500; margin-top: 4px; }
+.hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--subtle); color: var(--muted); }
+.badge.good { background: var(--good-soft); color: var(--good); } .badge.warn { background: var(--warn-soft); color: var(--warn); } .badge.bad { background: var(--bad-soft); color: var(--bad); }
+
+.skeleton { background: linear-gradient(90deg, #eceff2 25%, #f5f6f8 37%, #eceff2 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; border-radius: 4px; }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.empty { padding: 48px 16px; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+
+/* A failure shown inside the workflow it affects. */
+.problem { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid #f1c0bb; background: var(--bad-soft); border-radius: var(--radius); color: #5c1a14; }
+.problem .icon { color: var(--bad); margin-top: 1px; }
+.problem h3 { font-size: 15px; margin-bottom: 2px; color: #4a110c; }
+.problem p { margin-bottom: 10px; }
+.problem small { display: block; margin-top: 8px; color: #8b4a43; font-size: 12px; }
+.problem.soft { background: var(--warn-soft); border-color: #f0d9a3; color: #5b3d00; } .problem.soft .icon { color: var(--warn); } .problem.soft h3 { color: #4a3000; }
+.notice { padding: 10px 12px; border-radius: var(--radius); background: var(--subtle); color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+
+.toast-host { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; display: grid; gap: 8px; width: min(92vw, 420px); pointer-events: none; }
+.toast { background: #1b2430; color: #fff; padding: 10px 14px; border-radius: var(--radius); box-shadow: 0 6px 20px rgba(0,0,0,.2); display: flex; gap: 8px; align-items: center; animation: rise .18s ease-out; pointer-events: auto; }
+.toast.bad { background: #7a1b12; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+table.data { width: 100%; border-collapse: collapse; }
+table.data th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--subtle); }
+table.data td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.data tbody tr:hover { background: #fafbfc; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
