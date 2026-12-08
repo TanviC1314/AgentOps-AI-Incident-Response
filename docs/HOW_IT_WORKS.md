@@ -1,7 +1,105 @@
-# How AgentOps works
+# AgentOps: instructions and how it works
 
-A plain-language tour of the architecture and of what happens, step by step, when a service breaks. For the short
-version see the [README](../README.md); for the talk track see [PRESENTATION.md](PRESENTATION.md).
+AgentOps watches running services, investigates an outage with real metrics and logs, proposes a fix, waits for a person
+to approve it, applies it, and only calls it resolved after live checks pass.
+
+- **Part A** is the instruction manual: install, run, use, fix problems.
+- **Part B** explains the architecture and how each piece works.
+
+For the 10-minute talk track see [PRESENTATION.md](PRESENTATION.md).
+
+---
+
+# Part A: Instructions
+
+## A1. What you need
+
+Windows with PowerShell, **Docker Desktop**, `kubectl` and [`kind`](https://kind.sigs.k8s.io/) on your `PATH`.
+Node 20+ and Python 3.11 are only needed to run the tests or republish the hosted page.
+
+## A2. First-time setup
+
+Start Docker Desktop, wait until it says it is running, then run these from the repository folder.
+
+```powershell
+./scripts/kind-setup.ps1
+```
+
+This creates the local Kubernetes cluster, builds and deploys the websites, and creates a restricted access key for
+recovery actions. If PowerShell blocks it, use `powershell -ExecutionPolicy Bypass -File scripts/kind-setup.ps1`.
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.k8s.yml up -d --build
+```
+
+## A3. Every time after that
+
+Start Docker Desktop, then:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.k8s.yml up -d
+```
+
+Give it a minute or two. It is ready when *Demo Websites* shows all three sites **Healthy**.
+
+## A4. Addresses
+
+| What | Address |
+| --- | --- |
+| AgentOps dashboard | http://localhost:3000 |
+| ShopFlow (shop) | http://localhost:8011 |
+| PayFlow (payments) | http://localhost:8012 |
+| BookEase (bookings) | http://localhost:8013 |
+| API documentation | http://localhost:8000/docs |
+| Prometheus alerts | http://localhost:9090/alerts |
+| Grafana | http://localhost:3001 |
+
+If a port is already taken, set another in a `.env` file, for example `FRONTEND_PORT=3002` (the dashboard is then at
+http://localhost:3002).
+
+## A5. Break a website and recover it
+
+1. Dashboard → **Demo Websites** → **ShopFlow** → **Open website**. Add something to the cart and check out: it works.
+2. Back in the dashboard, under **Failure simulator**, press **Trigger** on *Checkout service unavailable*.
+3. Try checkout again. It now fails with an error message and a reference number.
+4. Wait 1 to 2 minutes. Under **Incidents** a new ShopFlow incident appears.
+5. Open it and read the diagnosis, evidence and logs.
+6. Press **Approve & execute**.
+7. Wait for the status to go from *Recovering* to *Resolved* (up to about 3 minutes).
+8. Try checkout again: it works.
+
+PayFlow (*payment returns 500*) and BookEase (*reservation unavailable*) work the same way. **Reset to normal** on the
+site's page removes an injected failure at any time. It does not close an incident that is already waiting: approve that
+one so it can finish, otherwise new alerts for that site keep attaching to it.
+
+## A6. Stop it
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.k8s.yml down
+```
+
+Incident history is kept. To remove the cluster too: `kind delete cluster --name agentops`.
+
+## A7. If something goes wrong
+
+| Problem | Fix |
+| --- | --- |
+| Nothing opens on `localhost` | Docker Desktop is not running. Start it, then run the command in A3. |
+| You see an old design | Press `Ctrl+F5`. Also check you opened your local address, not the hosted page. |
+| Recovery fails or pods show *n/a* after a week or more | The recovery access key lasts **7 days**. Run `./scripts/kind-setup.ps1` again, then `docker compose -f docker-compose.yml -f docker-compose.k8s.yml up -d --force-recreate backend`. |
+| No incident appears after triggering | Wait 2 minutes and check http://localhost:9090/alerts. If an incident for that site is already open, the alert attached to it. |
+| A site stays *Degraded* | Press **Reset to normal** on its page, then wait a minute for the metrics to clear. |
+| Changed website code but nothing changed | Run `./scripts/kind-setup.ps1`, then `kubectl --context kind-agentops -n agentops-demo delete pod --all` (not `rollout restart`, which counts as a new deployment and can skew the next diagnosis). |
+| `kind` is "not recognized" | Add the folder that holds `kind.exe` to your `PATH` for that terminal. |
+
+## A8. The hosted page
+
+https://tanvic1314.github.io/AgentOps-AI-Incident-Response/ shows the dashboard replaying a recorded run. It needs no
+setup, but buttons that change things are disabled and the three websites do not run there.
+
+---
+
+# Part B: Architecture and how it works
 
 ## 1. The big picture
 
@@ -254,17 +352,13 @@ GitHub Pages cannot run a backend, so the hosted copy is the same dashboard with
 `frontend/src/demo/data.json`, a recording of a real run. It refuses every write. Refresh it with
 `node scripts/record-demo.mjs` and `./scripts/publish-demo.sh`.
 
-## 6. Running it
+## 6. Testing
 
-| Mode | What you get | How |
-| --- | --- | --- |
-| A | dashboard + backend + observability, no Kubernetes recovery | `docker compose up -d --build` |
-| B | everything, including the sites and real recovery | `./scripts/kind-setup.ps1`, then `docker compose -f docker-compose.yml -f docker-compose.k8s.yml up -d --build` |
-
-Default ports: dashboard 3000, API 8000, Prometheus 9090, Grafana 3001, sites 8011 to 8013. Full steps are in
-[DEMO.md](DEMO.md).
-
-## 7. Testing
+```powershell
+cd backend;      .\.venv\Scripts\python -m pytest
+cd demo-service; ..\backend\.venv\Scripts\python -m pytest tests
+cd frontend;     npm test
+```
 
 | Suite | Count | What it proves |
 | --- | --- | --- |
@@ -275,7 +369,7 @@ Default ports: dashboard 3000, API 8000, Prometheus 9090, Grafana 3001, sites 80
 
 The unit tests prove the logic. Only the real-stack run proves that Prometheus and Alertmanager actually fired.
 
-## 8. Design decisions worth explaining
+## 7. Design decisions worth explaining
 
 1. **The model can reason but cannot act.** All state changes are deterministic code, so a bad model output cannot break production.
 2. **A short list of fixed actions** instead of free-form commands, so the worst case is bounded and testable.
@@ -284,7 +378,7 @@ The unit tests prove the logic. Only the real-stack run proves that Prometheus a
 5. **Fail closed.** No Kubernetes, no scope match or no approval means no action.
 6. **Per-service isolation.** The `service` label runs through metrics, logs, alerts, incidents, RBAC and the UI.
 
-## 9. Known limitations
+## 8. Known limitations
 
 - Verified on one machine (Windows with Docker Desktop).
 - No authentication or roles; approvers self-identify by name (planned for Phase 2).
